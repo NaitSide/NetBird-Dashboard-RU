@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, screen, userEvent } from "storybook/test";
 import UsagePage from "@/app/(dashboard)/agent-network/usage/page";
+import { LocaleProvider } from "@/i18n/LocaleProvider";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import { MOCK_ERROR_ACCESS_LOGS } from "@/modules/agent-network/data/mockData";
 import { currentUser, USER } from "@/storybook/fixtures";
@@ -156,5 +157,32 @@ export const SelfScopedPolicyBlockExpanded: Story = {
     await expect(section?.textContent).toContain("anpol-contractors");
     await expect(section?.querySelector("a")).toBeNull();
     await expect(document.body.textContent).not.toContain("Error detail");
+  },
+};
+
+export const PolicyBlockInRussian: Story = {
+  parameters: errorLogs,
+  decorators: [
+    (Story) => (
+      <LocaleProvider>
+        <Story />
+      </LocaleProvider>
+    ),
+  ],
+  play: async () => {
+    await errorLogsLoaded();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Interface language" }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitemradio", { name: "Русский" }),
+    );
+    await click(
+      (await findText(/^Превышен лимит расходов$/)).closest("tr")?.querySelector("td"),
+    );
+    await expect(
+      await findText("NetBird отклонил запрос из-за правила доступа, лимита, ограничения или правила маршрутизации."),
+    ).toBeVisible();
+    await settle(500);
   },
 };

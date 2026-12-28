@@ -1,3 +1,5 @@
+import { englishTranslations } from "@/i18n/translate";
+
 export const MCP_DOCS_URL = "https://docs.netbird.io/manage/mcp-server";
 export const MCP_CLIENTS_DOCS_URL =
   "https://docs.netbird.io/manage/mcp-server/connect-clients";
@@ -117,18 +119,21 @@ export type McpClient = {
   steps: McpClientStep[];
 };
 
-export const getMcpClients = (url: string): McpClient[] => [
+export const getMcpClients = (
+  url: string,
+  t = englishTranslations,
+): McpClient[] => [
   {
     id: "claude-code",
     name: "Claude Code",
     docsUrl: `${MCP_CLIENTS_DOCS_URL}#claude-code`,
     steps: [
       {
-        text: "Open your terminal and add the NetBird MCP Server",
+        text: t("mcp.addInTerminal"),
         code: `claude mcp add --transport http netbird "${url}"`,
       },
-      { text: "Start Claude Code and open the MCP menu", code: "/mcp" },
-      { text: "Select `netbird` and sign in" },
+      { text: t("mcp.claudeCodeMenu"), code: "/mcp" },
+      { text: t("mcp.selectAndSignIn") },
     ],
   },
   {
@@ -137,10 +142,10 @@ export const getMcpClients = (url: string): McpClient[] => [
     docsUrl: `${MCP_CLIENTS_DOCS_URL}#claude-desktop-and-claude-ai`,
     steps: [
       {
-        text: "In Claude Desktop or claude.ai, open `Customize` > `Connectors` and add a custom connector",
+        text: t("mcp.claudeConnector"),
       },
-      { text: "Name it ``NetBird`` and paste this URL", code: url },
-      { text: "Click `Connect` and sign in to NetBird" },
+      { text: t("mcp.claudeUrl"), code: url },
+      { text: t("mcp.claudeLogin") },
     ],
   },
   {
@@ -149,11 +154,11 @@ export const getMcpClients = (url: string): McpClient[] => [
     docsUrl: `${MCP_CLIENTS_DOCS_URL}#codex`,
     steps: [
       {
-        text: "Open your terminal and add the NetBird MCP Server",
+        text: t("mcp.addInTerminal"),
         code: `codex mcp add netbird --url "${url}"`,
       },
       {
-        text: "Sign in when Codex opens your browser, or start the sign-in yourself",
+        text: t("mcp.codexLogin"),
         code: "codex mcp login netbird",
       },
     ],
@@ -164,10 +169,10 @@ export const getMcpClients = (url: string): McpClient[] => [
     docsUrl: `${MCP_CLIENTS_DOCS_URL}#cursor`,
     steps: [
       {
-        text: "Add the NetBird server to ``~/.cursor/mcp.json``",
+        text: t("mcp.cursorConfig"),
         code: JSON.stringify({ mcpServers: { netbird: { url } } }, null, 2),
       },
-      { text: "Open the MCP settings in Cursor and sign in for `netbird`" },
+      { text: t("mcp.cursorLogin") },
     ],
   },
   {
@@ -176,7 +181,7 @@ export const getMcpClients = (url: string): McpClient[] => [
     docsUrl: `${MCP_CLIENTS_DOCS_URL}#vs-code`,
     steps: [
       {
-        text: "Open your terminal and add the NetBird MCP Server",
+        text: t("mcp.addInTerminal"),
         code: `code --add-mcp '${JSON.stringify({
           name: "netbird",
           type: "http",
@@ -184,7 +189,7 @@ export const getMcpClients = (url: string): McpClient[] => [
         })}'`,
       },
       {
-        text: "Start the `netbird` server in VS Code and sign in when it asks",
+        text: t("mcp.vscodeLogin"),
       },
     ],
   },
@@ -194,15 +199,15 @@ export const getMcpClients = (url: string): McpClient[] => [
     docsUrl: `${MCP_CLIENTS_DOCS_URL}#gemini-cli`,
     steps: [
       {
-        text: "Open your terminal and add the NetBird MCP Server",
+        text: t("mcp.addInTerminal"),
         code: `gemini mcp add --scope user --transport http netbird "${url}"`,
       },
-      { text: "In Gemini CLI, sign in to NetBird", code: "/mcp auth netbird" },
+      { text: t("mcp.geminiLogin"), code: "/mcp auth netbird" },
     ],
   },
   {
     id: "other",
-    name: "Other Clients",
+    name: t("mcp.otherClients"),
     href: `${MCP_CLIENTS_DOCS_URL}#other-mcp-clients`,
     steps: [],
   },

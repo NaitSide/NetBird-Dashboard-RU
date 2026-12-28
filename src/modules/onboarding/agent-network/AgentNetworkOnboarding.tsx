@@ -16,6 +16,7 @@ import {
 } from "@/cloud/analytics/MatomoProvider";
 import { HubspotFormField } from "@/contexts/AnalyticsProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import type { Peer } from "@/interfaces/Peer";
 import AIProvidersProvider from "@/modules/agent-network/AIProvidersProvider";
 import { AgentNetworkSignupForm } from "@/modules/onboarding/agent-network/AgentNetworkSignupForm";
@@ -76,6 +77,8 @@ export const AgentNetworkOnboarding = ({
   onSkip,
   onFinish,
 }: Props) => {
+  const t = useTranslations();
+
   const steps = agentSteps(gatewayStep, existingAccount);
   const policyStep = steps.includes(AGENT_STEP.POLICY);
   const firstStep = stepAfterSignup(steps);
@@ -150,7 +153,9 @@ export const AgentNetworkOnboarding = ({
         >
           <div data-testid={"agent-network-onboarding"}>
             <VisuallyHidden asChild>
-              <DialogTitle>Agent Network Onboarding</DialogTitle>
+              <DialogTitle>
+                {t("onboarding.agentNetworkOnboarding")}
+              </DialogTitle>
             </VisuallyHidden>
             <div
               className={
@@ -229,14 +234,20 @@ export const AgentNetworkOnboarding = ({
                       "text-sm text-nb-gray-400 font-light pt-10 text-center px-4"
                     }
                   >
-                    Already know how Agent Network works?
-                    <InlineLink
-                      href={"#"}
-                      className={"!text-nb-gray-200 ml-1"}
-                      onClick={() => onSkip(position + 1)}
-                    >
-                      Skip to Dashboard
-                    </InlineLink>
+                    {t.rich(
+                      "onboarding.alreadyKnowHowAgentNetworkWorksSkipToDashboard",
+                      {
+                        part0: (chunks) => (
+                          <InlineLink
+                            href={"#"}
+                            className={"!text-nb-gray-200 ml-1"}
+                            onClick={() => onSkip(position + 1)}
+                          >
+                            {chunks}
+                          </InlineLink>
+                        ),
+                      },
+                    )}
                   </span>
                 )}
               </div>

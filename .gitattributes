@@ -1,0 +1,4 @@
+/getting-started.sh text eol=lf
+/scripts/test-install.sh text eol=lf
+/scripts/test-parity.sh text eol=lf
+/installer/dashboard-ru.tar.gz binary

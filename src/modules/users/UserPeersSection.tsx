@@ -1,22 +1,24 @@
-import * as React from "react";
-import { Suspense, useMemo } from "react";
-import { usePortalElement } from "@hooks/usePortalElement";
+import Paragraph from "@components/Paragraph";
 import SkeletonTable, {
   SkeletonTableHeader,
 } from "@components/skeletons/SkeletonTable";
-import { User } from "@/interfaces/User";
-import useFetchApi from "@utils/api";
-import { Peer } from "@/interfaces/Peer";
-import MinimalPeersTable from "@/modules/peer/MinimalPeersTable";
 import NoResults from "@components/ui/NoResults";
+import { usePortalElement } from "@hooks/usePortalElement";
+import useFetchApi from "@utils/api";
+import * as React from "react";
+import { Suspense, useMemo } from "react";
 import PeerIcon from "@/assets/icons/PeerIcon";
-import Paragraph from "@components/Paragraph";
+import { useTranslations } from "@/i18n/LocaleProvider";
+import { Peer } from "@/interfaces/Peer";
+import { User } from "@/interfaces/User";
+import MinimalPeersTable from "@/modules/peer/MinimalPeersTable";
 
 type Props = {
   user: User;
 };
 
 export const UserPeersSection = ({ user }: Props) => {
+  const t = useTranslations();
   const { ref: headingRef, portalTarget } =
     usePortalElement<HTMLHeadingElement>();
 
@@ -36,8 +38,8 @@ export const UserPeersSection = ({ user }: Props) => {
       <div className={"max-w-6xl"}>
         <div className={"flex justify-between items-center mb-5"}>
           <div>
-            <h2 ref={headingRef}>Peers</h2>
-            <Paragraph>View all peers registered by this user.</Paragraph>
+            <h2 ref={headingRef}>{t("common.peers")}</h2>
+            <Paragraph>{t("users.userPeersDescription")}</Paragraph>
           </div>
         </div>
 
@@ -58,10 +60,8 @@ export const UserPeersSection = ({ user }: Props) => {
             getStartedCard={
               <NoResults
                 className={"py-4"}
-                title={"This user has no registered peers"}
-                description={
-                  "Install NetBird and sign in as this user to register peers."
-                }
+                title={t("users.noRegisteredPeers")}
+                description={t("users.noRegisteredPeersDesc")}
                 icon={<PeerIcon size={20} className={"fill-nb-gray-300"} />}
               />
             }

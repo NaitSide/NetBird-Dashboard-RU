@@ -11,6 +11,7 @@ import React, {
   useState,
 } from "react";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useAgentNetworkText } from "@/modules/agent-network/agentNetworkText";
 import {
   AgentBudgetRule,
   AgentGuardrail,
@@ -678,6 +679,7 @@ export function useAgentNetworkSettings(enabled = true) {
 type Props = { children: React.ReactNode };
 
 export default function AIProvidersProvider({ children }: Readonly<Props>) {
+  const { tr } = useAgentNetworkText();
   // Gate every fetch on the feature flag so this provider is inert when
   // disabled — it can safely wrap surfaces like the Control Center
   // without hitting agent-network endpoints in deployments that don't
@@ -815,12 +817,12 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
       // second provider.
       await mutate().catch(() => undefined);
       notify({
-        title: "AI provider connected",
-        description: `${created.name} is now available on your agent network endpoint.`,
+        title: tr("agentNetwork.providerConnected"),
+        description: tr("agentNetwork.providerConnectedDesc", { name: created.name }),
       });
       return fromAPI(created);
     },
-    [providersApi, mutate],
+    [providersApi, mutate, tr],
   );
 
   const updateProvider = useCallback(
@@ -831,8 +833,8 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         // provider deleted elsewhere leaves nothing to merge onto. Silence
         // here read as a save that did nothing.
         notifyFailure({
-          title: "Provider not updated",
-          description: "This provider is no longer available. Reload the page.",
+          title: tr("agentNetwork.providerNotUpdated"),
+          description: tr("agentNetwork.providerNotUpdatedDesc"),
         });
         return false;
       }
@@ -870,12 +872,12 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
       // write, and must not send the operator back to resubmit one.
       await mutate().catch(() => undefined);
       notify({
-        title: "Provider updated",
-        description: "Settings saved.",
+        title: tr("agentNetwork.providerUpdated"),
+        description: tr("agentNetwork.settingsSaved"),
       });
       return true;
     },
-    [apiProviders, providersApi, mutate],
+    [apiProviders, providersApi, mutate, tr],
   );
 
   const toggleProvider = useCallback(
@@ -893,19 +895,19 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await providersApi.del("", `/${id}`);
         await mutate();
         notify({
-          title: "Provider removed",
-          description: "Endpoint will be torn down on next mapping update.",
+          title: tr("agentNetwork.providerRemoved"),
+          description: tr("agentNetwork.providerRemovedDesc"),
         });
         return true;
       } catch (err) {
         notifyFailure({
-          title: "Failed to remove provider",
+          title: tr("agentNetwork.failedToRemoveProvider"),
           description: err instanceof Error ? err.message : String(err),
         });
         return false;
       }
     },
-    [providersApi, mutate],
+    [providersApi, mutate, tr],
   );
 
   const addPolicy = useCallback(
@@ -915,20 +917,20 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await mutatePolicies();
         if (!options?.quiet) {
           notify({
-            title: "Policy created",
-            description: `${created.name} is now active.`,
+            title: tr("agentNetwork.policyCreated"),
+            description: tr("agentNetwork.nowActive", { name: created.name }),
           });
         }
         return policyFromAPI(created);
       } catch (err) {
         notifyFailure({
-          title: "Failed to create policy",
+          title: tr("agentNetwork.failedToCreatePolicy"),
           description: err instanceof Error ? err.message : String(err),
         });
         return undefined;
       }
     },
-    [policiesApi, mutatePolicies],
+    [policiesApi, mutatePolicies, tr],
   );
 
   const updatePolicy = useCallback(
@@ -953,19 +955,19 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await policiesApi.put(merged, `/${id}`);
         await mutatePolicies();
         notify({
-          title: "Policy updated",
-          description: "Settings saved.",
+          title: tr("agentNetwork.policyUpdated"),
+          description: tr("agentNetwork.settingsSaved"),
         });
         return true;
       } catch (err) {
         notifyFailure({
-          title: "Failed to update policy",
+          title: tr("agentNetwork.failedToUpdatePolicy"),
           description: err instanceof Error ? err.message : String(err),
         });
         return false;
       }
     },
-    [apiPolicies, policiesApi, mutatePolicies],
+    [apiPolicies, policiesApi, mutatePolicies, tr],
   );
 
   const togglePolicy = useCallback(
@@ -983,19 +985,19 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await policiesApi.del("", `/${id}`);
         await mutatePolicies();
         notify({
-          title: "Policy removed",
-          description: "Policy deleted.",
+          title: tr("agentNetwork.policyRemoved"),
+          description: tr("agentNetwork.policyDeleted"),
         });
         return true;
       } catch (err) {
         notifyFailure({
-          title: "Failed to remove policy",
+          title: tr("agentNetwork.failedToRemovePolicy"),
           description: err instanceof Error ? err.message : String(err),
         });
         return false;
       }
     },
-    [policiesApi, mutatePolicies],
+    [policiesApi, mutatePolicies, tr],
   );
 
   const addGuardrail = useCallback(
@@ -1004,19 +1006,19 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         const created = await guardrailsApi.post(guardrailToRequest(guardrail));
         await mutateGuardrails();
         notify({
-          title: "Guardrail created",
-          description: `${created.name} can now be attached to policies.`,
+          title: tr("agentNetwork.guardrailCreated"),
+          description: tr("agentNetwork.guardrailCreatedDesc", { name: created.name }),
         });
         return guardrailFromAPI(created);
       } catch (err) {
         notifyFailure({
-          title: "Failed to create guardrail",
+          title: tr("agentNetwork.failedToCreateGuardrail"),
           description: err instanceof Error ? err.message : String(err),
         });
         return undefined;
       }
     },
-    [guardrailsApi, mutateGuardrails],
+    [guardrailsApi, mutateGuardrails, tr],
   );
 
   const updateGuardrail = useCallback(
@@ -1034,17 +1036,17 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await guardrailsApi.put(merged, `/${id}`);
         await mutateGuardrails();
         notify({
-          title: "Guardrail updated",
-          description: "Settings saved.",
+          title: tr("agentNetwork.guardrailUpdated"),
+          description: tr("agentNetwork.settingsSaved"),
         });
       } catch (err) {
         notifyFailure({
-          title: "Failed to update guardrail",
+          title: tr("agentNetwork.failedToUpdateGuardrail"),
           description: err instanceof Error ? err.message : String(err),
         });
       }
     },
-    [apiGuardrails, guardrailsApi, mutateGuardrails],
+    [apiGuardrails, guardrailsApi, mutateGuardrails, tr],
   );
 
   const deleteGuardrail = useCallback(
@@ -1053,18 +1055,17 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await guardrailsApi.del("", `/${id}`);
         await mutateGuardrails();
         notify({
-          title: "Guardrail removed",
-          description:
-            "Existing policies still reference this guardrail until you detach it.",
+          title: tr("agentNetwork.guardrailRemoved"),
+          description: tr("agentNetwork.guardrailRemovedDesc"),
         });
       } catch (err) {
         notifyFailure({
-          title: "Failed to remove guardrail",
+          title: tr("agentNetwork.failedToRemoveGuardrail"),
           description: err instanceof Error ? err.message : String(err),
         });
       }
     },
-    [guardrailsApi, mutateGuardrails],
+    [guardrailsApi, mutateGuardrails, tr],
   );
 
   const addBudgetRule = useCallback(
@@ -1073,19 +1074,19 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         const created = await budgetRulesApi.post(budgetRuleToRequest(rule));
         await mutateBudgetRules();
         notify({
-          title: "Global limit created",
-          description: `${created.name} is now active.`,
+          title: tr("agentNetwork.globalLimitCreated"),
+          description: tr("agentNetwork.nowActive", { name: created.name }),
         });
         return budgetRuleFromAPI(created);
       } catch (err) {
         notifyFailure({
-          title: "Failed to create global limit",
+          title: tr("agentNetwork.failedToCreateGlobalLimit"),
           description: err instanceof Error ? err.message : String(err),
         });
         return undefined;
       }
     },
-    [budgetRulesApi, mutateBudgetRules],
+    [budgetRulesApi, mutateBudgetRules, tr],
   );
 
   const updateBudgetRule = useCallback(
@@ -1108,17 +1109,17 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await budgetRulesApi.put(merged, `/${id}`);
         await mutateBudgetRules();
         notify({
-          title: "Global limit updated",
-          description: "Settings saved.",
+          title: tr("agentNetwork.globalLimitUpdated"),
+          description: tr("agentNetwork.settingsSaved"),
         });
       } catch (err) {
         notifyFailure({
-          title: "Failed to update global limit",
+          title: tr("agentNetwork.failedToUpdateGlobalLimit"),
           description: err instanceof Error ? err.message : String(err),
         });
       }
     },
-    [apiBudgetRules, budgetRulesApi, mutateBudgetRules],
+    [apiBudgetRules, budgetRulesApi, mutateBudgetRules, tr],
   );
 
   const toggleBudgetRule = useCallback(
@@ -1136,17 +1137,17 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await budgetRulesApi.del("", `/${id}`);
         await mutateBudgetRules();
         notify({
-          title: "Global limit removed",
-          description: "Global limit deleted.",
+          title: tr("agentNetwork.globalLimitRemoved"),
+          description: tr("agentNetwork.globalLimitDeleted"),
         });
       } catch (err) {
         notifyFailure({
-          title: "Failed to remove global limit",
+          title: tr("agentNetwork.failedToRemoveGlobalLimit"),
           description: err instanceof Error ? err.message : String(err),
         });
       }
     },
-    [budgetRulesApi, mutateBudgetRules],
+    [budgetRulesApi, mutateBudgetRules, tr],
   );
 
   const bootstrapAgentNetworkSettings = useCallback(
@@ -1160,7 +1161,7 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         const code = (err as { code?: number })?.code;
         if (code !== 409) {
           notifyFailure({
-            title: "Failed to set up the agent network endpoint",
+            title: tr("agentNetwork.failedToSetupEndpoint"),
             description: err instanceof Error ? err.message : String(err),
           });
           return false;
@@ -1171,7 +1172,7 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
       await mutateSettings();
       return true;
     },
-    [settingsBootstrapApi, mutateSettings],
+    [settingsBootstrapApi, mutateSettings, tr],
   );
 
   const updateAgentNetworkSettings = useCallback(
@@ -1182,8 +1183,8 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
       // would 404 the PUT anyway.
       if (!settings) {
         notifyFailure({
-          title: "Failed to update account controls",
-          description: "Agent Network has not been set up yet.",
+          title: tr("agentNetwork.failedToUpdateAccountControls"),
+          description: tr("agentNetwork.agentNetworkNotSetUpShort"),
         });
         return false;
       }
@@ -1191,19 +1192,19 @@ export default function AIProvidersProvider({ children }: Readonly<Props>) {
         await settingsApi.put(settingsToRequest(updates, settings));
         await mutateSettings();
         notify({
-          title: "Account controls updated",
-          description: "Settings saved.",
+          title: tr("agentNetwork.accountControlsUpdated"),
+          description: tr("agentNetwork.settingsSaved"),
         });
         return true;
       } catch (err) {
         notifyFailure({
-          title: "Failed to update account controls",
+          title: tr("agentNetwork.failedToUpdateAccountControls"),
           description: err instanceof Error ? err.message : String(err),
         });
         return false;
       }
     },
-    [settings, settingsApi, mutateSettings],
+    [settings, settingsApi, mutateSettings, tr],
   );
 
   const value = useMemo<AIProvidersContextValue>(

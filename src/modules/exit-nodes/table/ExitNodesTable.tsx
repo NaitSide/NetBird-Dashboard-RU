@@ -29,6 +29,7 @@ import { usePathname } from "next/navigation";
 import React, { useMemo } from "react";
 import { useSWRConfig } from "swr";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { ExitNode } from "@/interfaces/ExitNode";
 import {
   EXIT_NODES_DOCS_URL,
@@ -62,7 +63,7 @@ export const ExitNodeTableColumns: ColumnDef<ExitNodeRow>[] = [
   {
     accessorKey: "name",
     header: ({ column }) => (
-      <DataTableHeader column={column}>Name</DataTableHeader>
+      <DataTableHeader column={column} labelId="common.name" />
     ),
     sortingFn: "text",
     cell: ({ row }) => <ExitNodeNameCell exitNode={row.original} />,
@@ -76,16 +77,18 @@ export const ExitNodeTableColumns: ColumnDef<ExitNodeRow>[] = [
     enableSorting: false,
     meta: { className: ENABLED_COLUMN_CLASS.xl, fit: true },
     header: ({ column }) => (
-      <DataTableHeader column={column} sorting={false}>
-        Active
-      </DataTableHeader>
+      <DataTableHeader
+        column={column}
+        sorting={false}
+        labelId="common.active"
+      />
     ),
     cell: ({ row }) => <ExitNodeActiveCell exitNode={row.original} />,
   },
   {
     accessorKey: "location",
     header: ({ column }) => (
-      <DataTableHeader column={column}>Location</DataTableHeader>
+      <DataTableHeader column={column} labelId="common.location" />
     ),
     sortingFn: "text",
     cell: ({ row }) => <ExitNodeLocationCell exitNode={row.original} />,
@@ -94,7 +97,7 @@ export const ExitNodeTableColumns: ColumnDef<ExitNodeRow>[] = [
     id: "high_availability",
     accessorKey: "active_peer_count",
     header: ({ column }) => (
-      <DataTableHeader column={column}>High Availability</DataTableHeader>
+      <DataTableHeader column={column} labelId="routes.highAvailability" />
     ),
     meta: { fit: true },
     cell: ({ row }) => <ExitNodeHighAvailabilityCell exitNode={row.original} />,
@@ -103,7 +106,7 @@ export const ExitNodeTableColumns: ColumnDef<ExitNodeRow>[] = [
     id: "policies",
     accessorKey: "policy_count",
     header: ({ column }) => (
-      <DataTableHeader column={column}>Policies</DataTableHeader>
+      <DataTableHeader column={column} labelId="common.policies" />
     ),
     cell: ({ row }) => <ExitNodePolicyCell exitNode={row.original} />,
   },
@@ -111,7 +114,7 @@ export const ExitNodeTableColumns: ColumnDef<ExitNodeRow>[] = [
     id: "auto_apply",
     accessorKey: "auto_apply",
     header: ({ column }) => (
-      <DataTableHeader column={column}>Auto Apply</DataTableHeader>
+      <DataTableHeader column={column} labelId="routes.autoApply" />
     ),
     meta: { fit: true },
     sortingFn: "basic",
@@ -161,6 +164,7 @@ type Props = {
 };
 
 export default function ExitNodesTable({ headingTarget }: Readonly<Props>) {
+  const t = useTranslations();
   const { mutate } = useSWRConfig();
   const path = usePathname();
   const { exitNodes, isLoading } = useExitNodes();
@@ -174,18 +178,33 @@ export default function ExitNodesTable({ headingTarget }: Readonly<Props>) {
 
   const statusOptions = useMemo<RadioOption<boolean | undefined>[]>(
     () => [
-      { value: undefined, label: "All", dotClass: "bg-nb-gray-500" },
-      { value: true, label: "Active", dotClass: "bg-green-500" },
-      { value: false, label: "Inactive", dotClass: "bg-nb-gray-700" },
+      {
+        value: undefined,
+        id: "all",
+        label: t("common.all"),
+        dotClass: "bg-nb-gray-500",
+      },
+      {
+        value: true,
+        id: "active",
+        label: t("common.active"),
+        dotClass: "bg-green-500",
+      },
+      {
+        value: false,
+        id: "inactive",
+        label: t("common.inactive"),
+        dotClass: "bg-nb-gray-700",
+      },
     ],
-    [],
+    [t],
   );
 
   const filterDefs = useMemo<TableFilterDef[]>(
     () => [
       {
         id: ENABLED_COLUMN_ID,
-        label: "Status",
+        label: t("common.status"),
         renderPicker: (p) => (
           <RadioPicker
             value={p.value as boolean | undefined}
@@ -198,7 +217,7 @@ export default function ExitNodesTable({ headingTarget }: Readonly<Props>) {
           formatRadioChip(v as boolean | undefined, statusOptions),
       },
     ],
-    [statusOptions],
+    [statusOptions, t],
   );
 
   const hasExitNodes = !!exitNodes && exitNodes.length > 0;
@@ -210,14 +229,14 @@ export default function ExitNodesTable({ headingTarget }: Readonly<Props>) {
         showColumnSettings
         headingTarget={headingTarget}
         isLoading={isLoading}
-        text={"Exit Nodes"}
+        text={t("routes.exitNodes")}
         sorting={sorting}
         setSorting={setSorting}
         columns={ExitNodeTableColumns}
         data={data}
         initialPageSize={25}
         showResetFilterButton={false}
-        searchPlaceholder={"Search by name, peer or group..."}
+        searchPlaceholder={t("exitNodes.search")}
         columnVisibility={{ search: false }}
         cellClassName={fadeDisabledRowCells}
         aboveTable={(table) => (
@@ -235,10 +254,8 @@ export default function ExitNodesTable({ headingTarget }: Readonly<Props>) {
                 size={"large"}
               />
             }
-            title={"Create New Exit Node"}
-            description={
-              "It looks like you don't have any exit nodes. Route internet traffic through a peer by adding an exit node."
-            }
+            title={t("exitNodes.create")}
+            description={t("exitNodes.empty")}
             button={
               <div className={"gap-x-4 flex items-center justify-center"}>
                 <AddExitNodeButton />
@@ -246,11 +263,14 @@ export default function ExitNodesTable({ headingTarget }: Readonly<Props>) {
             }
             learnMore={
               <>
-                Learn more about
-                <InlineLink href={EXIT_NODES_DOCS_URL} target={"_blank"}>
-                  Exit Nodes
-                  <ExternalLinkIcon size={12} />
-                </InlineLink>
+                {t.rich("exitNodes.learnAbout", {
+                  link: (chunks) => (
+                    <InlineLink href={EXIT_NODES_DOCS_URL} target={"_blank"}>
+                      {chunks}
+                      <ExternalLinkIcon size={12} />
+                    </InlineLink>
+                  ),
+                })}
               </>
             }
           />
@@ -294,6 +314,7 @@ export default function ExitNodesTable({ headingTarget }: Readonly<Props>) {
 }
 
 const AddExitNodeButton = () => {
+  const t = useTranslations();
   const permission = useExitNodePermissions();
   const { openExitNodeModal } = useExitNodes();
   return (
@@ -304,7 +325,7 @@ const AddExitNodeButton = () => {
       data-testid={"add-exit-node"}
     >
       <PlusCircle size={16} />
-      Add Exit Node
+      {t("exitNode.addExitNode")}
     </Button>
   );
 };

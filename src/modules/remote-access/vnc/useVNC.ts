@@ -1,6 +1,8 @@
 import type RFB from "@novnc/novnc";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
+import { englishTranslations, type MessageId } from "@/i18n/translate";
 import {
   clearLastVNCCloseInfo,
   getLastVNCCloseInfo,
@@ -64,25 +66,25 @@ export interface VNCError {
   badPassword?: boolean;
 }
 
-const friendlyByCode: Record<string, string> = {
+const friendlyByCode: Record<VNCRejectCode, MessageId> = {
   [VNCRejectCode.AUTH_FORBIDDEN]:
-    "You are not allowed to connect to this peer.",
+    "remoteAccess.vncForbidden",
   [VNCRejectCode.SESSION_ERROR]:
-    "Could not start the virtual session on the peer.",
-  [VNCRejectCode.CAPTURER_ERROR]: "The peer cannot capture its screen.",
+    "remoteAccess.vncSessionError",
+  [VNCRejectCode.CAPTURER_ERROR]: "remoteAccess.vncCaptureError",
   [VNCRejectCode.UNSUPPORTED]:
-    "This action is not supported on the peer's platform.",
+    "remoteAccess.vncUnsupported",
   [VNCRejectCode.BAD_REQUEST]:
-    "The connection request was rejected by the peer.",
-  [VNCRejectCode.NO_CONSOLE_USER]: "Nobody is signed in on the peer.",
+    "remoteAccess.vncBadRequest",
+  [VNCRejectCode.NO_CONSOLE_USER]: "remoteAccess.vncNoUser",
   [VNCRejectCode.APPROVAL_DENIED]:
-    "The peer's user declined the connection request.",
+    "remoteAccess.vncApprovalDenied",
   [VNCRejectCode.APPROVAL_TIMEOUT]:
-    "The peer's user did not answer the connection request in time.",
+    "remoteAccess.vncApprovalTimeout",
   [VNCRejectCode.APPROVAL_UNAVAILABLE]:
-    "The connection request could not be shown to the peer's user. Make sure the NetBird UI is running on the peer.",
+    "remoteAccess.vncApprovalUnavailable",
   [VNCRejectCode.NO_APPROVER]:
-    "Approval prompt could not be delivered. Make sure the NetBird UI is running on the peer.",
+    "remoteAccess.vncNoApprover",
 };
 
 /**
@@ -124,10 +126,10 @@ const formatTransportError = (
   reason: string,
   hadConnected: boolean,
   target: VNCTarget,
+  t: typeof englishTranslations,
   port?: number,
 ): VNCError => {
   const r = reason.trim();
-  const at = port ? ` on port ${port}` : "";
   switch (code) {
     case WS_CODE_DIAL_TIMEOUT:
       return {
@@ -135,48 +137,55 @@ const formatTransportError = (
         retryable: true,
         friendly:
           target === "external"
-            ? `The peer did not respond${at}.`
-            : "Could not reach the peer. It may be offline.",
+            ? port
+              ? t("remoteAccess.vncNoPortResponse", { port })
+              : t("remoteAccess.vncNoResponse")
+            : t("remoteAccess.vncUnreachable"),
       };
     case WS_CODE_DIAL_FAILURE:
       return {
         message: r || "dial failure",
         friendly:
           target === "external"
-            ? `Nothing is listening${at} on the peer.`
-            : "Could not connect to the peer.",
+            ? port
+              ? t("remoteAccess.vncNoPortListener", { port })
+              : t("remoteAccess.vncNoListener")
+            : t("remoteAccess.vncDialFailed"),
       };
     case WS_CODE_SESSION_SETUP:
       return {
         message: r || "session setup failed",
-        friendly: "The peer rejected the session request.",
+        friendly: t("remoteAccess.vncSessionRejected"),
       };
     case WS_CODE_TRANSPORT:
       return {
         message: r || "transport lost",
-        friendly: "The peer stopped responding. Connection lost.",
+        friendly: t("remoteAccess.vncTransportLost"),
       };
   }
   return {
     message: r || (hadConnected ? "connection lost" : "connect failed"),
     friendly: hadConnected
-      ? "VNC connection lost unexpectedly."
-      : "Could not connect to the peer.",
+      ? t("remoteAccess.vncLost")
+      : t("remoteAccess.vncDialFailed"),
   };
 };
 
 // parseVNCRejection splits a security-failure reason sent by the NetBird VNC
 // server into its machine code and free-text message. Also works on plain
 // messages from other VNC servers (returns them unchanged with friendly=msg).
-export const parseVNCRejection = (reason: string): VNCError => {
-  const raw = (reason || "VNC connection rejected").trim();
+export const parseVNCRejection = (
+  reason: string,
+  t: typeof englishTranslations = englishTranslations,
+): VNCError => {
+  const raw = (reason || t("remoteAccess.vncRejected")).trim();
   const sep = raw.indexOf(": ");
   if (sep > 0) {
     const prefix = raw.slice(0, sep);
     const message = raw.slice(sep + 2);
     if ((Object.values(VNCRejectCode) as string[]).includes(prefix)) {
       const code = prefix as VNCRejectCode;
-      return { code, message, friendly: friendlyByCode[code] || message };
+      return { code, message, friendly: t(friendlyByCode[code]) || message };
     }
   }
   return { message: raw, friendly: raw };
@@ -228,6 +237,11 @@ interface VNCClient {
 }
 
 export const useVNC = (client: VNCClient) => {
+  const t = useTranslations();
+  const translateRef = useRef(t);
+  useEffect(() => {
+    translateRef.current = t;
+  }, [t]);
   const [status, setStatus] = useState(VNCStatus.DISCONNECTED);
   const statusRef = useRef(VNCStatus.DISCONNECTED);
   const [error, setError] = useState<string>("");
@@ -315,18 +329,18 @@ export const useVNC = (client: VNCClient) => {
 
       try {
         if (!containerRef.current) {
-          throw new Error("VNC container not available");
+          throw new Error(t("remoteAccess.vncContainerUnavailable"));
         }
 
         if (!client?.client?.createVNCProxy) {
           throw new Error(
-            "NetBird client is not ready yet, please reload the page",
+            t("remoteAccess.vncClientNotReady"),
           );
         }
 
         // Install WebSocket proxy if not already done.
         if (!proxyInstalledRef.current) {
-          installVNCWebSocketProxy();
+          installVNCWebSocketProxy((...args) => translateRef.current(...args));
           proxyInstalledRef.current = true;
         }
 
@@ -377,7 +391,7 @@ export const useVNC = (client: VNCClient) => {
             reportError({
               message: "VNC connection timed out",
               friendly:
-                "VNC connection timed out. The peer may be unreachable or restarting.",
+                t("remoteAccess.vncTimeout"),
             });
             try {
               rfb.disconnect();
@@ -426,6 +440,7 @@ export const useVNC = (client: VNCClient) => {
                 closeInfo?.reason ?? "",
                 hadConnectedRef.current,
                 targetRef.current,
+                t,
                 portRef.current,
               ),
             );
@@ -447,7 +462,7 @@ export const useVNC = (client: VNCClient) => {
           // Attributed to the password rather than matched on the server's
           // wording: a failure that arrives once one was sent is a failure to
           // accept it, whatever the server chose to call it.
-          const rejection = parseVNCRejection(detail.reason ?? "");
+          const rejection = parseVNCRejection(detail.reason ?? "", t);
           if (passwordSentRef.current) {
             rejection.badPassword = true;
           }
@@ -464,7 +479,9 @@ export const useVNC = (client: VNCClient) => {
           if (!asksOnlyForPassword(types)) {
             reportError({
               message: `unsupported credentials: ${(types ?? []).join(", ")}`,
-              friendly: `This VNC server asked for credentials the viewer cannot supply (${(types ?? []).join(", ")}).`,
+              friendly: t("remoteAccess.vncCredentialsUnsupported", {
+                types: (types ?? []).join(", "),
+              }),
             });
             try {
               rfb.disconnect();
@@ -527,13 +544,13 @@ export const useVNC = (client: VNCClient) => {
         proxyIDRef.current = proxyID;
       } catch (err) {
         const errorMessage =
-          err instanceof Error ? err.message : "VNC connection failed";
+          err instanceof Error ? err.message : t("remoteAccess.vncConnectionFailed");
         reportError({ message: errorMessage, friendly: errorMessage });
         updateStatus(VNCStatus.DISCONNECTED);
         throw new Error(errorMessage);
       }
     },
-    [client, updateStatus, clearError, reportError],
+    [client, updateStatus, clearError, reportError, t],
   );
 
   // Handle window resize.

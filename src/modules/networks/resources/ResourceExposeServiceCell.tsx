@@ -1,22 +1,24 @@
+import Badge from "@components/Badge";
 import Button from "@components/Button";
+import { CirclePlusIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import ReverseProxyIcon from "@/assets/icons/ReverseProxyIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import {
   isResourceTargetType,
   useReverseProxies,
 } from "@/contexts/ReverseProxiesProvider";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { NetworkResource } from "@/interfaces/Network";
 import { useNetworksContext } from "@/modules/networks/NetworkProvider";
-import ReverseProxyIcon from "@/assets/icons/ReverseProxyIcon";
-import Badge from "@components/Badge";
-import { CirclePlusIcon } from "lucide-react";
 
 type Props = {
   resource: NetworkResource;
 };
 
 export const ResourceExposeServiceCell = ({ resource }: Props) => {
+  const t = useTranslations();
   const { permission } = usePermissions();
   const { openModal, reverseProxies } = useReverseProxies();
   const { network } = useNetworksContext();
@@ -73,7 +75,7 @@ export const ResourceExposeServiceCell = ({ resource }: Props) => {
         disabled={!permission.services?.create}
       >
         <CirclePlusIcon size={12} />
-        Expose
+        {t("networks.expose")}
       </Button>
     </div>
   );

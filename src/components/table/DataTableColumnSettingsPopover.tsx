@@ -11,6 +11,7 @@ import { cn } from "@utils/helpers";
 import { RotateCcw } from "lucide-react";
 import * as React from "react";
 import { useRef, useState } from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 type Props = {
   open: boolean;
@@ -39,6 +40,7 @@ export function DataTableColumnSettingsPopover({
   const dragging = useRef(false);
   // The list stays on screen while the popover fades out after Reset,
   // so Reset remounts it to drop a pending move rather than wait for the fade.
+  const t = useTranslations();
   const [resets, setResets] = useState(0);
   const isDefault = columns.every(
     (c, i) => c.id === defaultColumns[i]?.id && c.visible,
@@ -89,7 +91,7 @@ export function DataTableColumnSettingsPopover({
           )}
         >
           <RotateCcw size={14} className={"shrink-0"} />
-          Reset
+          {t("tables.resetSettings")}
         </button>
       </PopoverContent>
     </Popover>

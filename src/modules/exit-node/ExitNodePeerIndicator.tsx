@@ -2,6 +2,7 @@ import FullTooltip from "@components/FullTooltip";
 import { IconDirectionSign } from "@tabler/icons-react";
 import { cn } from "@utils/helpers";
 import * as React from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { Peer } from "@/interfaces/Peer";
 import { useHasExitNodes } from "@/modules/exit-node/useHasExitNodes";
 import { usePeerExitNode } from "@/modules/exit-nodes/usePeerExitNode";
@@ -16,6 +17,7 @@ type Props = {
  * when it is applied automatically.
  */
 export const ExitNodePeerIndicator = ({ peer }: Props) => {
+  const t = useTranslations();
   const { exitNode } = usePeerExitNode(peer.id);
   const legacy = useHasExitNodes(peer);
 
@@ -25,19 +27,27 @@ export const ExitNodePeerIndicator = ({ peer }: Props) => {
     autoApplied = exitNode.enabled && exitNode.auto_apply;
     tooltip = (
       <>
-        This peer is part of the exit node{" "}
-        <span className={"text-white font-medium"}>{exitNode.name}</span>
-        {exitNode.enabled ? "" : " (disabled)"}.{" "}
+        {t.rich(
+          exitNode.enabled
+            ? "exitNodes.isMember"
+            : "exitNodes.isDisabledMember",
+          {
+            node: exitNode.name,
+            name: (chunks) => (
+              <span className={"text-white font-medium"}>{chunks}</span>
+            ),
+          },
+        )}{" "}
         {autoApplied
-          ? "It is applied automatically to the peers its policies allow."
-          : "Peers its policies allow can route their traffic through it."}
+          ? t("exitNodes.appliesAutomatically")
+          : t("exitNodes.appliesManually")}
       </>
     );
   } else if (legacy.hasExitNode) {
     autoApplied = legacy.skipAutoApply === false;
     tooltip = autoApplied
-      ? "This peer is an auto-applied exit node. Traffic from the configured distribution groups will be routed through this peer."
-      : "This peer is an exit node. Traffic from the configured distribution groups will be routed through this peer.";
+      ? t("exitNode.autoAppliedTooltip")
+      : t("exitNode.exitNodeTooltip");
   } else {
     return null;
   }

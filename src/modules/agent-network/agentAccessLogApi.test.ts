@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { locales } from "@/i18n/locales";
+import { createTranslations } from "@/i18n/translate";
 import { accessLogFromAgentAPI } from "@/modules/agent-network/agentAccessLogApi";
 import {
   AgentBudgetRule,
   AgentPolicy,
+  formatDenyReason,
   formatErrorReason,
   MOCK_ERROR_ACCESS_LOGS,
   resolveBlockedBy,
@@ -129,5 +132,27 @@ describe("sessionReasonEntry", () => {
   it("falls back to the first entry when every request was denied", () => {
     expect(sessionReasonEntry([policyDeny, limitDeny])).toBe(policyDeny);
     expect(sessionReasonEntry([])).toBeUndefined();
+  });
+});
+
+describe("localized access log attribution", () => {
+  const t = createTranslations("ru", locales["ru"].messages);
+  it("translates policy and account limits independently of the raw code", () => {
+    expect(formatErrorReason(policyDeny, t)).toBe("Превышен лимит расходов");
+    expect(formatErrorReason(limitDeny, t)).toBe("Превышен лимит токенов аккаунта");
+    expect(formatDenyReason("model_not_routable", t)).toBe("Модель недоступна");
+    expect(formatDenyReason("llm_policy.model_blocked", t)).toBe(
+      "Модель запрещена",
+    );
+    expect(formatDenyReason(undefined, t)).toBe("");
+  });
+  it("translates local labels while preserving backend diagnostics and codes", () => {
+    expect(formatErrorReason(providerError, t)).toBe("Ошибка провайдера (401)");
+    expect(formatErrorReason(proxyError, t)).toBe(
+      "Ошибка прокси: Destination Not Allowed",
+    );
+    expect(formatErrorReason(authError, t)).toBe("Аутентификация");
+    expect(formatDenyReason("new_proxy_reason", t)).toBe("New proxy reason");
+    expect(formatDenyReason("constructor", t)).toBe("Constructor");
   });
 });

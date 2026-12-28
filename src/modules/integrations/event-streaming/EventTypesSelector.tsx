@@ -4,6 +4,7 @@ import HelpText from "@components/HelpText";
 import { Input } from "@components/Input";
 import { Label } from "@components/Label";
 import * as React from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { EventType } from "@/interfaces/EventStream";
 import {
   EVENT_TYPES,
@@ -24,14 +25,15 @@ export function StreamFields({
   eventTypes,
   onEventTypesChange,
 }: Readonly<Props>) {
+  const t = useTranslations();
   return (
     <>
       <div className={"mt-6"}>
-        <Label>Name</Label>
-        <HelpText>Tells this integration apart from the others.</HelpText>
+        <Label>{t("common.name")}</Label>
+        <HelpText>{t("integrations.streamingNameHelp")}</HelpText>
         <Input
           maxWidthClass={"w-full"}
-          placeholder={"Security SIEM"}
+          placeholder={t("integrations.streamingNameExample")}
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
         />
@@ -46,6 +48,7 @@ function EventTypesSelector({
   value,
   onChange,
 }: Readonly<{ value: EventType[]; onChange: (value: EventType[]) => void }>) {
+  const t = useTranslations();
   const toggle = (type: EventType) =>
     onChange(
       value.includes(type) ? value.filter((t) => t !== type) : [...value, type],
@@ -53,8 +56,8 @@ function EventTypesSelector({
 
   return (
     <div className={"mt-6"}>
-      <Label>Events to send</Label>
-      <HelpText>Choose which events this integration receives.</HelpText>
+      <Label>{t("integrations.streamingEventsToSend")}</Label>
+      <HelpText>{t("integrations.streamingEventsHelp")}</HelpText>
       <div className={"flex flex-col gap-3 mt-3"}>
         {EVENT_TYPES.map((type) => {
           const checked = value.includes(type.value);
@@ -69,9 +72,9 @@ function EventTypesSelector({
                 onCheckedChange={() => toggle(type.value)}
               />
               <div className={"text-sm"}>
-                <div className={"text-nb-gray-100"}>{type.label}</div>
+                <div className={"text-nb-gray-100"}>{t(type.label)}</div>
                 <div className={"text-nb-gray-400 text-xs"}>
-                  {type.description}
+                  {t(type.description)}
                 </div>
               </div>
             </label>
@@ -84,12 +87,13 @@ function EventTypesSelector({
 
 /** The event types an integration receives. */
 export function EventTypeBadges({ types }: Readonly<{ types?: EventType[] }>) {
+  const t = useTranslations();
   const selected = fromApiEventTypes(types);
   return (
     <div className={"flex gap-2 items-center flex-wrap"}>
-      {EVENT_TYPES.filter((t) => selected.includes(t.value)).map((t) => (
-        <Badge key={t.value} variant={"gray"} size={"xs"}>
-          {t.label}
+      {EVENT_TYPES.filter((t) => selected.includes(t.value)).map((type) => (
+        <Badge key={type.value} variant={"gray"} size={"xs"}>
+          {t(type.label)}
         </Badge>
       ))}
     </div>

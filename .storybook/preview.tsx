@@ -1,15 +1,16 @@
 import "../src/app/globals.css";
-import { setApiOverrides } from "./mocks/api";
-import type { Preview } from "@storybook/nextjs-vite";
 import { TooltipProvider } from "@components/Tooltip";
-import { MotionConfig } from "framer-motion";
+import type { Preview } from "@storybook/nextjs-vite";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import { MotionConfig } from "framer-motion";
 import localFont from "next/font/local";
 import React from "react";
 import { SWRConfig } from "swr";
 import DialogProvider from "@/contexts/DialogProvider";
 import { ThemeProvider } from "@/contexts/ThemeProvider";
+import { LocaleProvider } from "@/i18n/LocaleProvider";
+import { setApiOverrides } from "./mocks/api";
 
 dayjs.extend(relativeTime);
 
@@ -25,7 +26,7 @@ const withTheme = (
   Story: React.ComponentType,
   context: {
     id: string;
-    globals: { theme?: string };
+    globals: { theme?: string; locale?: string };
     parameters: { api?: Record<string, unknown> };
   },
 ) => {
@@ -37,6 +38,7 @@ const withTheme = (
     .filter((key) => key.startsWith("netbird-"))
     .forEach((key) => localStorage.removeItem(key));
   localStorage.setItem("netbird-theme", theme);
+  localStorage.setItem("netbird-locale", context.globals.locale === "ru" ? "ru" : "en");
   document.documentElement.classList.toggle("dark", theme === "dark");
   document.documentElement.style.colorScheme = theme;
   document.body.className = inter.className;
@@ -45,10 +47,11 @@ const withTheme = (
     // shadowed by data another story already loaded.
     // framer-motion animates in JS, out of reach of the CSS freeze in capture.mjs.
     <SWRConfig
-      key={`${context.id}-${theme}`}
+      key={[context.id, theme, context.globals.locale].join("-")}
       value={{ provider: () => new Map() }}
     >
       <MotionConfig reducedMotion={"always"}>
+        <LocaleProvider>
         <DialogProvider>
           <ThemeProvider>
             <TooltipProvider delayDuration={0}>
@@ -58,6 +61,7 @@ const withTheme = (
             </TooltipProvider>
           </ThemeProvider>
         </DialogProvider>
+        </LocaleProvider>
       </MotionConfig>
     </SWRConfig>
   );
@@ -65,8 +69,19 @@ const withTheme = (
 
 const preview: Preview = {
   decorators: [withTheme],
-  initialGlobals: { theme: "dark", flavor: "selfhosted", agentNetwork: "on" },
+  initialGlobals: { locale: "en", theme: "dark", flavor: "selfhosted", agentNetwork: "on" },
   globalTypes: {
+    locale: {
+      description: "Dashboard language",
+      toolbar: {
+        icon: "globe",
+        items: [
+          { value: "en", title: "English" },
+          { value: "ru", title: "Русский" },
+        ],
+        dynamicTitle: true,
+      },
+    },
     theme: {
       description: "Colour theme",
       toolbar: {

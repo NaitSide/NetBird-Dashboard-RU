@@ -10,7 +10,7 @@
  * `dashboardAsOwner` logs in once (via OIDC redirect) and reuses the same
  * browser page for every test in the worker — no per-test login overhead.
  */
-import { test as base, type Page, type BrowserContext } from "@playwright/test";
+import { type BrowserContext,type Page, test as base } from "@playwright/test";
 import { loginToApp, type TestUser } from "./auth";
 
 type Fixtures = {
@@ -24,6 +24,9 @@ export const test = base.extend<{}, Fixtures>({
       const context = await browser.newContext({
         storageState: "e2e/fixtures/auth/owner.json",
       });
+      await context.addInitScript(() => {
+        if (!localStorage.getItem("netbird-locale")) localStorage.setItem("netbird-locale", "en");
+      });
       const page = await context.newPage();
       await loginToApp(page, "owner");
       await use(page);
@@ -36,6 +39,9 @@ export const test = base.extend<{}, Fixtures>({
     async ({ browser }, use) => {
       const context = await browser.newContext({
         storageState: "e2e/fixtures/auth/user.json",
+      });
+      await context.addInitScript(() => {
+        if (!localStorage.getItem("netbird-locale")) localStorage.setItem("netbird-locale", "en");
       });
       const page = await context.newPage();
       await loginToApp(page, "user");

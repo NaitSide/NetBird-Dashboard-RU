@@ -70,6 +70,20 @@ const layoutRouterPlugin = {
   },
 };
 
+// The Next image plug-in emits native Windows paths in JS import strings.
+// Keep the backslashes from being parsed as escapes in Storybook previews.
+const windowsImageImports = {
+  name: "netbird-windows-image-imports",
+  enforce: "pre" as const,
+  transform(code: string, id: string) {
+    if (process.platform !== "win32" || !id.startsWith("\0virtual:next-image:"))
+      return;
+    return code.replace(/from "([^"]+)\?ignore"/g, (_, file: string) =>
+      'from "' + file.replaceAll("\\", "/") + '?ignore"',
+    );
+  },
+};
+
 const config: StorybookConfig = {
   stories: ["../src/**/*.stories.tsx"],
   framework: { name: "@storybook/nextjs-vite", options: {} },
@@ -95,6 +109,7 @@ const config: StorybookConfig = {
     ];
     viteConfig.plugins = [
       ...(viteConfig.plugins ?? []),
+      windowsImageImports,
       mockConfigPlugin,
       layoutRouterPlugin,
     ];

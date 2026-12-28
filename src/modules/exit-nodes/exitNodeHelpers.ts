@@ -1,3 +1,4 @@
+import { englishTranslations } from "@/i18n/translate";
 import {
   EXIT_NODE_DEFAULT_METRIC,
   EXIT_NODE_MAX_METRIC,
@@ -136,16 +137,17 @@ export const getExitNodeNameError = (
   name: string,
   exitNodes: Pick<ExitNode, "id" | "name">[] = [],
   currentId?: string,
+  t: typeof englishTranslations = englishTranslations,
 ) => {
   const trimmed = name.trim();
   if (trimmed.length > EXIT_NODE_NAME_MAX_LENGTH)
-    return `Name must be at most ${EXIT_NODE_NAME_MAX_LENGTH} characters`;
+    return t("exitNodes.longName", { max: EXIT_NODE_NAME_MAX_LENGTH });
   const lower = trimmed.toLowerCase();
   if (
     trimmed &&
     exitNodes.some((n) => n.id !== currentId && n.name.toLowerCase() === lower)
   )
-    return "An exit node with this name already exists";
+    return t("exitNodes.duplicateName");
   return "";
 };
 

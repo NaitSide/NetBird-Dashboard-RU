@@ -15,7 +15,7 @@ export default function PageContainer({
     <div
       className={cn(
         className,
-        "relative flex-auto overflow-auto bg-nb-gray z-1 focus:outline-none",
+        "dashboard-page relative flex-auto overflow-auto bg-nb-gray z-1 focus:outline-none",
         isNavigationCollapsed && "md:pl-[60px]",
       )}
     >

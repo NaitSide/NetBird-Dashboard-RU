@@ -1,115 +1,65 @@
-# NetBird Dashboard
+# NetBird Dashboard RU
 
-This project is the UI for NetBird's Management service.
+Русская версия [веб-панели NetBird](https://github.com/netbirdio/dashboard) для тех, кто запускает NetBird на своём сервере (self-hosted). Это неофициальный форк с переводом интерфейса и сохранением оригинального оформления.
 
-**Hosted version:** https://app.netbird.io/
+При первом открытии панель работает на русском. Чтобы переключиться на English, нажмите на глобус в верхней панели. Браузер запомнит выбор.
 
-See [NetBird repo](https://github.com/netbirdio/netbird)
+## Установка
 
-## Reporting bugs and requesting features
+- [Устанавливаю NetBird впервые](#first-install)
+- [NetBird уже работает, хочу русскую панель](#dashboard-only)
 
-NetBird uses a discussion-first workflow across all its repositories. Bug reports and
-feature requests for the dashboard start in
-[netbird Discussions](https://github.com/netbirdio/netbird/discussions), not as issues here.
+<a id="first-install"></a>
+### 1. Установить NetBird с нуля
 
-| What you want to do | Where to go |
-| --- | --- |
-| Report a bug, regression, or unexpected behavior | [Issue Triage](https://github.com/netbirdio/netbird/discussions/new?category=issue-triage) |
-| Request a feature or share an idea | [Ideas & Feature Requests](https://github.com/netbirdio/netbird/discussions/new?category=ideas-feature-requests) |
-| Ask about setup, configuration, or self-hosting | [Q&A / Support](https://github.com/netbirdio/netbird/discussions/new?category=q-a-support) |
-| Report a security vulnerability | [Security policy](https://github.com/netbirdio/netbird/security/policy), never a public thread |
+На VPS установится официальный NetBird с русской веб-панелью. Мы перевели [пошаговый установщик NetBird v0.86.1](https://github.com/netbirdio/netbird/releases/download/v0.86.1/getting-started.sh) и сохранили порядок вопросов, варианты ответов и настройки по умолчанию.
 
-Our team triages each discussion. Validated reports become issues in this repository,
-linked back to the discussion. See
-[How to use Discussions, Issues, and Pull Requests](https://github.com/netbirdio/netbird/discussions/6075)
-for the full workflow.
+**Перед запуском** направьте домен или поддомен на IP вашего VPS. Нужен Linux с Docker, Docker Compose v2 или новее, `curl`, `jq` и `openssl`. Проверьте, что `docker ps` работает без ошибок, а порты TCP 443 и UDP 3478 доступны извне. [Все требования NetBird](https://docs.netbird.io/selfhosted/selfhosted-quickstart).
 
-## Why?
+Подключитесь к VPS по SSH и выполните в отдельной пустой папке
 
-The purpose of this project is simple - make it easy to manage VPN built with [NetBird](https://github.com/netbirdio/netbird).
-The dashboard makes it possible to:
+```bash
+curl -fsSL https://raw.githubusercontent.com/NaitSide/netbird-dashboard-ru/refs/heads/i18n/ru/getting-started.sh | bash
+```
 
-- track the status of your peers
-- remove peers
-- manage Setup Keys (to authenticate new peers)
-- list users
-- define access controls
+1. Введите свой домен без `https://`, например `netbird.my-domain.com`.
+2. Если порты 80 и 443 свободны, нажмите **Enter**. Встроенный Traefik настроит HTTPS. Если сайты уже обслуживает Caddy, выберите **4** и добавьте предложенный фрагмент в Caddyfile.
+3. Следуйте подсказкам в терминале. В вопросах `[y/N]` нажмите **Enter** для ответа «нет» или введите латинскую `y` для ответа «да».
+4. Откройте адрес из терминала и создайте первую учётную запись администратора. Русская панель уже подключена.
 
-## Some Screenshots
+<a id="dashboard-only"></a>
+### 2. Добавить русский язык в работающий NetBird
 
-<img src="./src/assets/screenshots/peers.png" alt="peers"/>
-<img src="./src/assets/screenshots/add-peer.png" alt="add-peer"/>
+Этот вариант заменит панель на русскую версию на базе Dashboard **v2.104.0**. Проверьте совместимость со своей версией NetBird. При перезапуске применятся и ваши изменения в настройках панели, если вы вносили их после запуска.
 
-## Technologies Used
+Для стандартной установки через Docker Compose с сервисом `dashboard` выполните команду **в папке с действующим Compose-файлом**.
 
-- NextJS
-- ReactJS
-- Tailwind CSS
-- [React Flow](https://reactflow.dev/) for the Control Center
-- Auth0
-- Nginx
-- Docker
-- Let's Encrypt
+```bash
+curl -fsSL https://raw.githubusercontent.com/NaitSide/netbird-dashboard-ru/refs/heads/i18n/ru/getting-started.sh | bash -s -- --dashboard-only
+```
 
-## How to run
+Установщик создаст `compose.override.yaml` и перезапустит только веб-панель. На время перезапуска она будет недоступна. Основной Compose-файл, сервер NetBird и его база останутся без изменений. Откройте панель по привычному адресу.
 
-Disclaimer. We believe that proper user management system is not a trivial task and requires quite some effort to make it right. Therefore we decided to
-use Auth0 service that covers all our needs (user management, social login, JWT for the management API).
-Auth0 so far is the only 3rd party dependency that can't be really self-hosted.
+Если у вас уже есть файл переопределений, нестандартное имя сервиса или несколько Compose-файлов, воспользуйтесь [ручной заменой панели](docs/installation-ru.md#manual).
 
-1. Install [Docker](https://docs.docker.com/get-docker/)
-2. Register [Auth0](https://auth0.com/) account
-3. Running NetBird UI Dashboard requires the following Auth0 environmental variables to be set (see docker command below):
+<details>
+<summary>Как вернуть прежнюю панель</summary>
 
-   `AUTH0_DOMAIN` `AUTH0_CLIENT_ID` `AUTH0_AUDIENCE`
+Если вы использовали команду из второго варианта, переименуйте созданный ею файл и перезапустите панель в той же папке.
 
-   To obtain these, please use [Auth0 React SDK Guide](https://auth0.com/docs/quickstart/spa/react) up until "Configure Allowed Web Origins"
+```bash
+mv compose.override.yaml "compose.override.yaml.ru-disabled.$(date +%s)" &&
+  docker compose up -d --no-deps --pull never dashboard
+```
 
-4. NetBird UI Dashboard uses NetBird's Management Service HTTP API, so setting `NETBIRD_MGMT_API_ENDPOINT` is required. Most likely it will be `http://localhost:33071` if you are hosting Management API on the same server.
-5. Run docker container without SSL (Let's Encrypt):
+</details>
 
-   ```shell
-   docker run -d --name netbird-dashboard \
-     --rm -p 80:80 -p 443:443 \
-     -e AUTH0_DOMAIN=<SET YOUR AUTH DOMAIN> \
-     -e AUTH0_CLIENT_ID=<SET YOUR CLIENT ID> \
-     -e AUTH0_AUDIENCE=<SET YOUR AUDIENCE> \
-     -e NETBIRD_MGMT_API_ENDPOINT=<SET YOUR MANAGEMENT API URL> \
-     netbirdio/dashboard:main
-   ```
+## О проекте
 
-6. Run docker container with SSL (Let's Encrypt):
+В основе панели — [NetBird Dashboard v2.104.0](https://github.com/netbirdio/dashboard/releases/tag/v2.104.0). Установщик проверяет контрольную сумму перевода и собирает образ `naitside/netbird-dashboard-ru:v2.104.0-ru.1` на вашем сервере. Node.js для установки не нужен.
 
-   ```shell
-   docker run -d --name netbird-dashboard \
-     --rm -p 80:80 -p 443:443 \
-     -e NGINX_SSL_PORT=443 \
-     -e LETSENCRYPT_DOMAIN=<YOUR PUBLIC DOMAIN> \
-     -e LETSENCRYPT_EMAIL=<YOUR EMAIL> \
-     -e AUTH0_DOMAIN=<SET YOUR AUTH DOMAIN> \
-     -e AUTH0_CLIENT_ID=<SET YOUR CLEITN ID> \
-     -e AUTH0_AUDIENCE=<SET YOUR AUDIENCE> \
-     -e NETBIRD_MGMT_API_ENDPOINT=<SET YOUR MANAGEMENT API URL> \
-     netbirdio/dashboard:main
-   ```
+[Исходный код установщика](getting-started.sh) · [Сборка и проверка](docs/installation-ru.md) · [Русский словарь](src/i18n/messages/ru.json)
 
-## How to run local development
+Оригинальная панель разработана [командой NetBird и участниками проекта](https://github.com/netbirdio/dashboard). Механизм локализации и английский каталог адаптированы из [PR № 900](https://github.com/netbirdio/dashboard/pull/900) участника sakuradairong.
 
-1. Install [Node](https://nodejs.org/)
-2. Create and update the `.local-config.json` file. This file should contain values to be replaced from `config.json`
-3. Run `npm install` to install dependencies
-4. Run `npm run dev` to start the development server
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing by modifying the code inside `src/..`  
-The page auto-updates as you edit the file.
-
-## How to migrate from old dashboard (v1)
-
-The new dashboard comes with a new docker image `netbirdio/dashboard:main`.  
-To migrate from the old dashboard (v1) `wiretrustee/dashboard:main` to the new one, please follow the steps below.
-
-1. Stop the dashboard container `docker compose down dashboard`
-2. Replace the docker image name in your `docker-compose.yml` with `netbirdio/dashboard:main`
-3. Recreate the dashboard container `docker compose up -d --force-recreate dashboard`
+Панель распространяется по [GNU AGPL v3](LICENSE), установщик — по [BSD 3-Clause](https://github.com/netbirdio/netbird/blob/v0.86.1/LICENSE).

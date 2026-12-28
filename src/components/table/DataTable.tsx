@@ -51,6 +51,7 @@ import { useEffect, useRef, useState } from "react";
 import { useColumnLayout } from "@/hooks/useColumnLayout";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useTableSettings } from "@/hooks/useTableSettings";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 declare module "@tanstack/table-core" {
   interface FilterFns {
@@ -265,12 +266,12 @@ export function DataTable<TData, TValue>({
   columns,
   data,
   children,
-  searchPlaceholder = "Search...",
+  searchPlaceholder: searchPlaceholderProp,
   columnVisibility = {},
   setColumnVisibility,
   sorting = [],
   setSorting,
-  text = "rows",
+  text: textProp,
   onRowClick,
   getStartedCard,
   renderExpandedRow,
@@ -327,6 +328,10 @@ export function DataTable<TData, TValue>({
   id,
   showColumnSettings = false,
 }: Readonly<DataTableProps<TData, TValue>>) {
+  const t = useTranslations();
+  const searchPlaceholder = searchPlaceholderProp ?? t("common.searchInput");
+  const text = textProp ?? t("tables.rows");
+
   const path = usePathname();
   const isInitialRender = useRef(true);
   const [tableElement, setTableElement] = useState<HTMLTableElement | null>(
@@ -600,7 +605,7 @@ export function DataTable<TData, TValue>({
   const content = (
     <div className={cn("relative table-fixed-scroll", className)}>
       {showSearchAndFilters && (
-        <div className={cn("flex gap-x-4 gap-y-6", !minimal && "p-default")}>
+        <div className={cn("table-toolbar flex gap-x-4 gap-y-6", !minimal && "p-default")}>
           <DataTableGlobalSearch
             className={searchClassName}
             disabled={false} // Never disable the search input

@@ -19,6 +19,7 @@ import { useSWRConfig } from "swr";
 import { useDialog } from "@/contexts/DialogProvider";
 import { usePermissions } from "@/contexts/PermissionsProvider";
 import { useTheme } from "@/contexts/ThemeProvider";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { EventStream, EventType } from "@/interfaces/EventStream";
 import { LockedFeatureOverlay } from "@/modules/billing/locked-feature/LockedFeatureOverlay";
 import { canvasDisabledEdgeStroke } from "@/modules/control-center/utils/canvas-theme";
@@ -58,6 +59,7 @@ const BOX = "rounded-md border border-nb-gray-900 bg-nb-gray-940";
  * The open provider is kept in local state, there is no route for it yet.
  */
 export default function EventStreamingProviders({ data, intro }: Props) {
+  const t = useTranslations();
   const [open, setOpen] = useState<Platform>();
   const streamsOf = (id: Platform) =>
     data?.filter((s) => s.platform === id).sort(byStreamName) ?? [];
@@ -74,15 +76,15 @@ export default function EventStreamingProviders({ data, intro }: Props) {
   return (
     <div className={"max-w-[680px]"}>
       <Breadcrumbs>
-        <Breadcrumbs.Item href={"/integrations"} label={"Integrations"} />
-        <Breadcrumbs.Item label={"Event Streaming"} active />
+        <Breadcrumbs.Item href={"/integrations"} label={t("common.integrations")} />
+        <Breadcrumbs.Item label={t("common.eventStreaming")} active />
       </Breadcrumbs>
       {intro}
       <LockedFeatureOverlay feature={"EVENT_STREAMING"} opacity={100}>
         <ul className={cn(BOX, "mt-6 p-2 flex flex-col gap-0.5")}>
           {PLATFORM_ORDER.map((id) => {
             const streams = streamsOf(id);
-            const status = providerStatus(streams);
+            const status = providerStatus(streams, t);
             const sent = streams.filter((s) => s.enabled || !status.on);
             const types = [
               ...new Set(sent.flatMap((s) => fromApiEventTypes(s.event_types))),
@@ -103,10 +105,10 @@ export default function EventStreamingProviders({ data, intro }: Props) {
                     </div>
                     <div className={"text-sm text-nb-gray-400"}>
                       {!data
-                        ? PLATFORMS[id].description
+                        ? t(PLATFORMS[id].description)
                         : streams.length
                           ? status.text
-                          : `${status.text} · ${PLATFORMS[id].description}`}
+                          : `${status.text} · ${t(PLATFORMS[id].description)}`}
                     </div>
                   </div>
                   {!!types.length && (
@@ -135,10 +137,11 @@ function ProviderDetail({
   streams,
   back,
 }: Readonly<{ id: Platform; streams: EventStream[]; back: () => void }>) {
+  const t = useTranslations();
   const { permission } = usePermissions();
   const [adding, setAdding] = useState(false);
   const { label } = PLATFORMS[id];
-  const status = providerStatus(streams);
+  const status = providerStatus(streams, t);
 
   const addButton = (primary: boolean) => (
     <Button
@@ -148,7 +151,7 @@ function ProviderDetail({
       onClick={() => setAdding(true)}
     >
       <PlusCircle size={14} />
-      Add sink
+      {t("integrations.streamingAddSink")}
     </Button>
   );
 
@@ -156,7 +159,7 @@ function ProviderDetail({
     <div className={"max-w-[680px]"}>
       <Breadcrumbs>
         <button onClick={back}>
-          <Breadcrumbs.Item label={"Event Streaming"} />
+          <Breadcrumbs.Item label={t("common.eventStreaming")} />
         </button>
         <Breadcrumbs.Item label={label} active />
       </Breadcrumbs>
@@ -170,7 +173,7 @@ function ProviderDetail({
         </div>
         {!!streams.length && (
           <div className={"flex items-center gap-3 text-sm text-nb-gray-400"}>
-            {status.on ? "Enabled" : "Disabled"}
+            {status.on ? t("common.enabled") : t("common.disabled")}
             <ProviderSwitch label={label} streams={streams} on={status.on} />
           </div>
         )}
@@ -179,7 +182,7 @@ function ProviderDetail({
       <div className={"mt-6 mb-3 flex items-center justify-between"}>
         <h2 className={"flex items-center gap-2 text-sm font-medium"}>
           <ListEnd size={15} />
-          Sinks
+          {t("integrations.streamingSinks")}
           <Badge variant={"gray"} size={"xs"}>
             {streams.length}
           </Badge>
@@ -209,10 +212,9 @@ function ProviderDetail({
             "border-dashed border-nb-gray-800 flex flex-col items-center gap-3 px-6 py-10 text-center",
           )}
         >
-          <div className={"text-nb-gray-100 font-medium"}>No sinks yet</div>
+          <div className={"text-nb-gray-100 font-medium"}>{t("integrations.streamingNoSinks")}</div>
           <div className={"text-sm text-nb-gray-400 max-w-[380px]"}>
-            Add a sink to start streaming activity or network traffic events to{" "}
-            {label}.
+            {t("integrations.streamingAddSinkHint", { label })}
           </div>
           <div className={"mt-1"}>{addButton(true)}</div>
         </div>
@@ -228,6 +230,7 @@ function ProviderSwitch({
   streams,
   on,
 }: Readonly<{ label: string; streams: EventStream[]; on: boolean }>) {
+  const t = useTranslations();
   const { permission } = usePermissions();
   const { mutate } = useSWRConfig();
   const request = useApiCall<EventStream>(API);
@@ -236,8 +239,8 @@ function ProviderSwitch({
     const enabled = !on;
     notify({
       title: label,
-      description: `${label} was ${enabled ? "enabled" : "disabled"}.`,
-      loadingMessage: `${enabled ? "Enabling" : "Disabling"} ${label}...`,
+      description: t(enabled ? "integrations.streamingEnabled" : "integrations.streamingDisabled", { label }),
+      loadingMessage: t(enabled ? "integrations.streamingEnablingTarget" : "integrations.streamingDisablingTarget", { label }),
       promise: Promise.all(
         streams.map((s) => request.put({ enabled }, `/${s.id}`)),
       ).then(() => mutate(API)),
@@ -249,13 +252,14 @@ function ProviderSwitch({
       checked={on}
       disabled={!permission.event_streaming.update}
       onClick={toggle}
-      aria-label={`Enable ${label}`}
+      aria-label={t("integrations.streamingEnable", { label })}
     />
   );
 }
 
 /** Switches one sink on or off without touching its settings. */
 function SinkSwitch({ stream }: Readonly<{ stream: EventStream }>) {
+  const t = useTranslations();
   const { permission } = usePermissions();
   const { mutate } = useSWRConfig();
   const request = useApiCall<EventStream>(API);
@@ -265,8 +269,8 @@ function SinkSwitch({ stream }: Readonly<{ stream: EventStream }>) {
     const enabled = !stream.enabled;
     notify({
       title: label,
-      description: `${label} was ${enabled ? "enabled" : "disabled"}.`,
-      loadingMessage: `${enabled ? "Enabling" : "Disabling"} ${label}...`,
+      description: t(enabled ? "integrations.streamingEnabled" : "integrations.streamingDisabled", { label }),
+      loadingMessage: t(enabled ? "integrations.streamingEnablingTarget" : "integrations.streamingDisablingTarget", { label }),
       promise: request
         .put({ enabled }, `/${stream.id}`)
         .then(() => mutate(API)),
@@ -279,13 +283,14 @@ function SinkSwitch({ stream }: Readonly<{ stream: EventStream }>) {
       size={"small"}
       disabled={!permission.event_streaming.update}
       onClick={toggle}
-      aria-label={`Stream events to ${label}`}
+      aria-label={t("integrations.streamingSendTo", { label })}
     />
   );
 }
 
 /** Edit and Delete for one sink. */
 function SinkActions({ stream }: Readonly<{ stream: EventStream }>) {
+  const t = useTranslations();
   const { permission } = usePermissions();
   const { confirm } = useDialog();
   const { mutate } = useSWRConfig();
@@ -295,18 +300,17 @@ function SinkActions({ stream }: Readonly<{ stream: EventStream }>) {
 
   const remove = async () => {
     const choice = await confirm({
-      title: `Delete ${label}?`,
-      description:
-        "Events stop streaming to this sink. You will need to set it up again to restart.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      title: t("integrations.streamingDeleteTitle", { label }),
+      description: t("integrations.streamingDeleteHint"),
+      confirmText: t("common.delete"),
+      cancelText: t("common.cancel"),
       type: "danger",
     });
     if (!choice) return;
     notify({
       title: label,
-      description: `${label} was deleted.`,
-      loadingMessage: `Deleting ${label}...`,
+      description: t("integrations.streamingDeleted", { label }),
+      loadingMessage: t("integrations.streamingDeleting", { label }),
       promise: request.del({}, `/${stream.id}`).then(() => mutate(API)),
     });
   };
@@ -317,7 +321,7 @@ function SinkActions({ stream }: Readonly<{ stream: EventStream }>) {
         variant={"default-outline"}
         size={"xs"}
         className={"!px-2"}
-        aria-label={`Edit ${label}`}
+        aria-label={t("integrations.streamingEdit", { label })}
         disabled={!permission.event_streaming.update}
         onClick={() => setEditing(true)}
       >
@@ -327,7 +331,7 @@ function SinkActions({ stream }: Readonly<{ stream: EventStream }>) {
         variant={"danger-outline"}
         size={"xs"}
         className={"!px-2"}
-        aria-label={`Delete ${label}`}
+        aria-label={t("integrations.streamingDelete", { label })}
         disabled={!permission.event_streaming.delete}
         onClick={remove}
       >
@@ -373,10 +377,11 @@ function PlatformSetup({
 
 /** Destination, then its event types flowing into it along an animated edge. */
 function SinkFlow({ stream }: Readonly<{ stream: EventStream }>) {
+  const t = useTranslations();
   const { resolvedTheme } = useTheme();
   const types = fromApiEventTypes(stream.event_types);
   const labels = EVENT_TYPES.filter((t) => types.includes(t.value)).map(
-    (t) => t.label,
+    (type) => t(type.label),
   );
   return (
     <div className={"flex items-center gap-2 min-w-0"}>

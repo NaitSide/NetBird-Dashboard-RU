@@ -8,14 +8,13 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApplicationContext } from "@/contexts/ApplicationProvider";
 import { useLoggedInUser } from "@/contexts/UsersProvider";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import {
   CHAT_PAD,
   type PageContextEntry,
   PANEL_ON_LEFT,
   PANEL_WIDTH,
 } from "@/interfaces/Assistant";
-import { AssistantProvider } from "@/modules/assistant/contexts/AssistantContext";
-import { useAssistant } from "@/modules/assistant/hooks/useAssistant";
 import {
   useActivePageContext,
   usePageContextString,
@@ -23,6 +22,8 @@ import {
 import { useAssistantSidebar } from "@/modules/assistant/AssistantSidebarProvider";
 import { useContextChip } from "@/modules/assistant/chat/AssistantContextChip";
 import { AssistantThread } from "@/modules/assistant/chat/AssistantThread";
+import { AssistantProvider } from "@/modules/assistant/contexts/AssistantContext";
+import { useAssistant } from "@/modules/assistant/hooks/useAssistant";
 import { pageRedirect } from "@/modules/assistant/lib/page-redirect";
 import { useAssistantHeaders } from "@/modules/assistant/useAssistantHeaders";
 import { useAssistantManagementFetch } from "@/modules/assistant/useAssistantManagementFetch";
@@ -105,13 +106,14 @@ function PanelButton({
 }
 
 function NewChatButton({ onNewChat }: Readonly<{ onNewChat: () => void }>) {
+  const t = useTranslations();
   const { newChat } = useAssistant();
   const empty = useAuiState((s) => s.thread.isEmpty);
   if (empty) return null;
 
   return (
     <PanelButton
-      label="New Chat"
+      label={t("assistant.newChat")}
       onClick={() => {
         newChat();
         onNewChat();
@@ -123,6 +125,7 @@ function NewChatButton({ onNewChat }: Readonly<{ onNewChat: () => void }>) {
 }
 
 export function AssistantChatPanel() {
+  const t = useTranslations();
   const { available, open, setOpen, overlay, origin } = useAssistantSidebar();
 
   const headers = useAssistantHeaders();
@@ -167,7 +170,7 @@ export function AssistantChatPanel() {
       ref={panelRef}
       // Read by the dashboard's modals.
       data-assistant-panel={open ? "open" : "closed"}
-      aria-label="NetBird Assistant"
+      aria-label={t("assistant.fullTitle")}
       aria-hidden={!open}
       // The panel stays mounted, so without inert it stays in the tab order while hidden.
       inert={open ? undefined : true}
@@ -206,7 +209,7 @@ export function AssistantChatPanel() {
                 paddingTop: CHAT_PAD.top,
               }}
             >
-              <PanelButton label="Close assistant" onClick={() => setOpen(false)}>
+              <PanelButton label={t("assistant.close")} onClick={() => setOpen(false)}>
                 {PANEL_ON_LEFT ? (
                   <PanelLeft size={17} />
                 ) : (
@@ -215,7 +218,7 @@ export function AssistantChatPanel() {
               </PanelButton>
 
               <span className="min-w-0 truncate text-sm font-medium text-nb-gray-100">
-                Assistant
+                {t("assistant.title")}
               </span>
 
               <div className="ml-auto flex shrink-0 items-center gap-1">

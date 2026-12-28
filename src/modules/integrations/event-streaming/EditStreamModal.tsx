@@ -10,6 +10,7 @@ import { GradientFadedBackground } from "@components/ui/GradientFadedBackground"
 import { useApiCall } from "@utils/api";
 import React, { useState } from "react";
 import { useSWRConfig } from "swr";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { EventStream, EventType } from "@/interfaces/EventStream";
 import {
   fromApiEventTypes,
@@ -49,6 +50,7 @@ function EditStreamContent({
   stream,
   onDone,
 }: Readonly<{ stream: EventStream; onDone: () => void }>) {
+  const t = useTranslations();
   const { mutate } = useSWRConfig();
   const request = useApiCall<EventStream>(
     "/integrations/event-streaming",
@@ -62,9 +64,9 @@ function EditStreamContent({
 
   const save = () =>
     notify({
-      title: `${label} Integration`,
-      description: `${label} integration was updated successfully.`,
-      loadingMessage: `Updating ${label} integration...`,
+      title: t("integrations.edrIntegrationTitle", { name: label }),
+      description: t("integrations.edrIntegrationUpdatedDescription", { name: label }),
+      loadingMessage: t("integrations.edrUpdatingLoading"),
       promise: request
         .put(
           {
@@ -86,8 +88,8 @@ function EditStreamContent({
       <GradientFadedBackground />
       <IntegrationModalHeader
         image={PLATFORMS[stream.platform as Platform]?.logo}
-        title={`${label} Configuration`}
-        description={`Change the name and the events this ${label} integration receives.`}
+        title={t("integrations.edrConfigurationTitle", { name: label })}
+        description={t("integrations.streamingEditHelp", { label })}
       />
       <div className={"px-8 pb-6 z-0"}>
         <StreamFields
@@ -99,10 +101,10 @@ function EditStreamContent({
       </div>
       <ModalFooter className={"items-center gap-3 justify-end"}>
         <ModalClose asChild={true}>
-          <Button variant={"secondary"}>Cancel</Button>
+          <Button variant={"secondary"}>{t("common.cancel")}</Button>
         </ModalClose>
         <Button variant={"primary"} onClick={save}>
-          Save Changes
+          {t("common.saveChanges")}
         </Button>
       </ModalFooter>
     </ModalContent>

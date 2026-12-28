@@ -5,10 +5,11 @@ import { isRoutingPeerSupported } from "@utils/version";
 import { SquarePenIcon } from "lucide-react";
 import * as React from "react";
 import { useState } from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { Peer } from "@/interfaces/Peer";
 import PeerExitNodeModal from "@/modules/exit-nodes/PeerExitNodeModal";
-import { usePeerExitNode } from "@/modules/exit-nodes/usePeerExitNode";
 import { useExitNodePermissions } from "@/modules/exit-nodes/useExitNodePermissions";
+import { usePeerExitNode } from "@/modules/exit-nodes/usePeerExitNode";
 
 type Props = {
   peer: Peer;
@@ -16,6 +17,7 @@ type Props = {
 
 /** Peer page: set up an exit node with this peer, or edit the one it's in. */
 export const PeerExitNodeButton = ({ peer }: Readonly<Props>) => {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
   const permission = useExitNodePermissions();
   const { exitNode } = usePeerExitNode(peer.id);
@@ -32,19 +34,16 @@ export const PeerExitNodeButton = ({ peer }: Readonly<Props>) => {
         disabled={open}
         content={
           <div className={"text-xs max-w-xs"}>
-            {exitNode ? (
-              <>
-                This peer is part of the exit node{" "}
-                <span className={"text-white font-medium"}>
-                  {exitNode.name}
-                </span>
-                .
-              </>
-            ) : isSupported ? (
-              "Route internet traffic through this peer by adding it to a new exit node."
-            ) : (
-              "Update NetBird on this peer to v0.36.6 or later to use it as an exit node."
-            )}
+            {exitNode
+              ? t.rich("exitNodes.isMember", {
+                  node: exitNode.name,
+                  name: (chunks) => (
+                    <span className={"text-white font-medium"}>{chunks}</span>
+                  ),
+                })
+              : isSupported
+              ? t("exitNodes.addHint")
+              : t("exitNodes.upgrade")}
           </div>
         }
       >
@@ -57,12 +56,12 @@ export const PeerExitNodeButton = ({ peer }: Readonly<Props>) => {
           {exitNode ? (
             <>
               <SquarePenIcon size={16} />
-              Edit Exit Node
+              {t("exitNodes.edit")}
             </>
           ) : (
             <>
               <IconDirectionSign size={16} className={"text-yellow-400"} />
-              Set Up Exit Node
+              {t("exitNode.setupExitNode")}
             </>
           )}
         </Button>

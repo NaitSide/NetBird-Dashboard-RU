@@ -2,16 +2,12 @@
 
 import type { EveMessage } from "eve/react";
 import { useMemo } from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
+import { translateToolLabel } from "@/modules/assistant/lib/translatedLabels";
 import type { ChatStatus } from "../lib/chat-session";
 import { rendersTrailRow } from "../lib/contract";
 import { isRunningToolPart } from "../lib/convert";
 import { toolLabel } from "../lib/tools";
-
-const STATUS_TEXT = {
-  thinking: "Thinking",
-  working: "Working",
-  preparingQuestion: "Prepare a question",
-} as const;
 
 const STATUS_MAX_CHARS = 52;
 const REASONING_TAIL_CHARS = 4_000;
@@ -62,14 +58,14 @@ function deriveStatusLine({
   status,
   toolLoopBusy,
   questionShown,
-}: StatusLineInput): string | null {
+}: StatusLineInput, t: ReturnType<typeof useTranslations>): string | null {
   const running =
     status === "submitted" || status === "streaming" || toolLoopBusy;
   if (!running) return null;
 
   const last = messages.at(-1);
   if (status === "submitted" || last?.role !== "assistant") {
-    return STATUS_TEXT.thinking;
+    return t("assistant.thinking");
   }
 
   for (let i = last.parts.length - 1; i >= 0; i--) {
@@ -79,26 +75,27 @@ function deriveStatusLine({
     if (part.type === "dynamic-tool") {
       const name = part.toolName;
       if (isRunningToolPart(part)) {
-        if (name === "ask_question" && !questionShown) return STATUS_TEXT.preparingQuestion;
+        if (name === "ask_question" && !questionShown) return t("assistant.preparingQuestion");
         if (rendersTrailRow(name)) return null;
-        return toolLabel(name, true);
+        return translateToolLabel(t, toolLabel(name, true));
       }
-      return STATUS_TEXT.working;
+      return t("assistant.working");
     }
     if (part.type === "reasoning" && part.text) {
       // Reasoning is signed by the provider, so its `[PEER_1]` tokens cannot be restored:
       // a line that still holds one is not shown.
       const line = thinkingStatus(part.text);
-      return line && !/\[[A-Z][A-Z_]*_[a-z2-7]{6,}\]/.test(line) ? line : STATUS_TEXT.thinking;
+      return line && !/\[[A-Z][A-Z_]*_[a-z2-7]{6,}\]/.test(line) ? line : t("assistant.thinking");
     }
   }
-  return STATUS_TEXT.thinking;
+  return t("assistant.thinking");
 }
 
 export function useAssistantStatus(input: StatusLineInput): string | null {
+  const t = useTranslations();
   const { messages, status, toolLoopBusy, questionShown } = input;
   return useMemo(
-    () => deriveStatusLine({ messages, status, toolLoopBusy, questionShown }),
-    [messages, status, toolLoopBusy, questionShown],
+    () => deriveStatusLine({ messages, status, toolLoopBusy, questionShown }, t),
+    [messages, status, toolLoopBusy, questionShown, t],
   );
 }

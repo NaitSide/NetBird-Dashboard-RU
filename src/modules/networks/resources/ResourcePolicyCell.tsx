@@ -1,21 +1,23 @@
 import Badge from "@components/Badge";
 import Button from "@components/Button";
 import FullTooltip from "@components/FullTooltip";
+import { cn } from "@utils/helpers";
 import { Settings, ShieldIcon, ShieldOff, SquarePenIcon } from "lucide-react";
 import * as React from "react";
 import { useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import CircleIcon from "@/assets/icons/CircleIcon";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { NetworkResource } from "@/interfaces/Network";
 import { Policy } from "@/interfaces/Policy";
 import { useNetworksContext } from "@/modules/networks/NetworkProvider";
-import { cn } from "@utils/helpers";
 
 type Props = {
   resource?: NetworkResource;
 };
 export const ResourcePolicyCell = ({ resource }: Props) => {
+  const t = useTranslations();
   const { permission } = usePermissions();
   const {
     openResourceModal,
@@ -154,7 +156,7 @@ export const ResourcePolicyCell = ({ resource }: Props) => {
             e.stopPropagation();
             openResourceModal(network, resource, "access-control");
           }}
-          aria-label="Configure policies"
+          aria-label={t("networks.configurePolicies")}
         >
           <Settings size={12} />
         </Button>

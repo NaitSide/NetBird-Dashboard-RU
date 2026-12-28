@@ -7,6 +7,7 @@ import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import { usePortalElement } from "@hooks/usePortalElement";
 import { ExternalLinkIcon } from "lucide-react";
 import React, { Suspense } from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import PageContainer from "@/layouts/PageContainer";
 import { EXIT_NODES_DOCS_URL } from "@/modules/exit-nodes/exitNodeHelpers";
 import ExitNodesProvider from "@/modules/exit-nodes/ExitNodesProvider";
@@ -14,6 +15,7 @@ import ExitNodesTable from "@/modules/exit-nodes/table/ExitNodesTable";
 import { useExitNodePermissions } from "@/modules/exit-nodes/useExitNodePermissions";
 
 export default function ExitNodes() {
+  const t = useTranslations();
   const permission = useExitNodePermissions();
   const { ref: headingRef, portalTarget } =
     usePortalElement<HTMLHeadingElement>();
@@ -21,17 +23,15 @@ export default function ExitNodes() {
   return (
     <PageContainer>
       <div className={"p-default py-6"}>
-        <h1 ref={headingRef}>Exit Nodes</h1>
+        <h1 ref={headingRef}>{t("routes.exitNodes")}</h1>
         <Paragraph>
-          Route internet traffic through peers in your network. Add more than
-          one peer for high availability and use access control policies to
-          decide who can use each exit node.{" "}
+          {t("exitNodes.overview")}{" "}
           <InlineLink
             href={EXIT_NODES_DOCS_URL}
             target={"_blank"}
-            aria-label={"Learn more about exit nodes"}
+            aria-label={t("exitNodes.learnMore")}
           >
-            Learn more
+            {t("common.learnMore")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>

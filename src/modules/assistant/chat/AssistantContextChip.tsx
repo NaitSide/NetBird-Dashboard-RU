@@ -12,6 +12,8 @@ import {
 import { useSWRConfig } from "swr";
 import IntegrationIcon from "@/assets/icons/IntegrationIcon";
 import SettingsIcon from "@/assets/icons/SettingsIcon";
+import { useTranslations } from "@/i18n/LocaleProvider";
+import type { MessageId } from "@/i18n/translate";
 import type { PageContextEntry, PageContextType } from "@/interfaces/Assistant";
 import { OSLogo } from "@/modules/peers/PeerOSCell";
 import { SmallUserAvatar } from "@/modules/users/SmallUserAvatar";
@@ -78,6 +80,7 @@ function Chip({
   entry: PageContextEntry;
   onDismiss: () => void;
 }>) {
+  const t = useTranslations();
   const { label, Icon, os, user } = useContextChip(entry);
 
   return (
@@ -93,8 +96,8 @@ function Chip({
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Remove context"
-        title="Don't send this"
+        aria-label={t("assistant.removeContext")}
+        title={t("assistant.skipContext")}
         className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-nb-gray-300 transition-colors hover:bg-nb-gray-850 hover:text-nb-gray-100"
       >
         <X size={14} />
@@ -144,13 +147,13 @@ const ICONS: Partial<Record<PageContextType, typeof NetworkIcon>> = {
   network: NetworkIcon,
 };
 
-const KINDS: Record<PageContextType, string> = {
-  peer: "Peer",
-  group: "Group",
-  network: "Network",
-  user: "User",
-  settings: "Settings",
-  integration: "Integration",
+const KINDS: Record<PageContextType, MessageId> = {
+  peer: "common.peer",
+  group: "common.group",
+  network: "common.network",
+  user: "common.user",
+  settings: "common.settings",
+  integration: "activity.categoryIntegration",
 };
 
 interface CachedRow {
@@ -177,6 +180,7 @@ export interface ContextChipData {
 }
 
 export function useContextChip(entry: PageContextEntry): ContextChipData {
+  const t = useTranslations();
   const { cache } = useSWRConfig();
 
   const row = entry.id
@@ -187,10 +191,16 @@ export function useContextChip(entry: PageContextEntry): ContextChipData {
         .find((candidate) => candidate?.id === entry.id)
     : undefined;
 
+  const kind = t(KINDS[entry.type]);
+  // Translate only the UI label. The original page marker is sent to the assistant.
+  const label = entry.label
+    ?.replace(/^Settings(?= · |$)/, t("common.settings"))
+    .replace(/^Integrations(?= · |$)/, t("common.integrations"));
+
   return {
-    label: row?.name || row?.email || entry.label || KINDS[entry.type],
+    label: row?.name || row?.email || label || kind,
     name: row?.name || row?.email,
-    kind: KINDS[entry.type],
+    kind,
     Icon: ICONS[entry.type],
     os: row?.os,
     user:

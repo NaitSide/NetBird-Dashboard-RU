@@ -4,6 +4,7 @@ import { cva, VariantProps } from "class-variance-authority";
 import { ArrowRightIcon, XIcon } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { useAnnouncement } from "@/contexts/AnnouncementProvider";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 const variants = cva(
   {},
@@ -39,6 +40,8 @@ const variants = cva(
 export type AnnouncementVariant = VariantProps<typeof variants>;
 
 export const AnnouncementBanner = () => {
+  const t = useTranslations();
+
   const { closeAnnouncement, announcements, setBannerHeight } =
     useAnnouncement();
   const announcement = announcements?.find((a) => a.isOpen);
@@ -60,6 +63,14 @@ export const AnnouncementBanner = () => {
     return () => observer.disconnect();
   }, [announcement, setBannerHeight]);
 
+  const tag = announcement?.tagId ? t(announcement.tagId) : announcement?.tag;
+  const text = announcement?.textId
+    ? t(announcement.textId)
+    : announcement?.text;
+  const linkText = announcement?.linkTextId
+    ? t(announcement.linkTextId)
+    : announcement?.linkText || t("common.learnMore");
+
   return announcement ? (
     <div
       ref={ref}
@@ -79,11 +90,11 @@ export const AnnouncementBanner = () => {
               variants({ tagBadge: announcement.variant }),
             )}
           >
-            {announcement.tag}
+            {tag}
           </div>
         )}
         <div>
-          <span className={"mr-2"}>{announcement.text}</span>
+          <span className={"mr-2"}>{text}</span>
           {announcement.link && (
             <InlineLink
               href={announcement.link || "#"}
@@ -93,7 +104,7 @@ export const AnnouncementBanner = () => {
                 variants({ inlineLink: announcement.variant }),
               )}
             >
-              {announcement.linkText || "Learn more"}
+              {linkText}
               <ArrowRightIcon size={14} />
             </InlineLink>
           )}

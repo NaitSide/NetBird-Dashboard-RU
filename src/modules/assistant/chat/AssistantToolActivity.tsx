@@ -3,11 +3,13 @@
 import { cn } from "@utils/helpers";
 import { Check, ChevronRight, Info, Loader2 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
+import { useTurnActive } from "@/modules/assistant/chat/AssistantTurnContext";
 import { isOmittedOutput } from "@/modules/assistant/lib/contract";
 import { CONTROL_CENTER_TOOLS } from "@/modules/assistant/lib/control-center";
-import { describeToolCall } from "@/modules/assistant/lib/tools";
-import { useTurnActive } from "@/modules/assistant/chat/AssistantTurnContext";
 import { navigateToPage } from "@/modules/assistant/lib/page-redirect";
+import { describeToolCall } from "@/modules/assistant/lib/tools";
+import { translateToolLabel } from "@/modules/assistant/lib/translatedLabels";
 
 export interface ToolActivityProps {
   toolName: string;
@@ -77,6 +79,7 @@ export function ToolPayload({
   children: string;
   showHidden?: boolean;
 }>) {
+  const t = useTranslations();
   const boxRef = useRef<HTMLPreElement>(null);
   const [scrollable, setScrollable] = useState(false);
   const [hiddenLines, setHiddenLines] = useState(0);
@@ -118,7 +121,7 @@ export function ToolPayload({
       </pre>
       {hiddenLines > 0 && (
         <div className="mt-1.5 pr-3 text-[11px] text-nb-gray-300">
-          Scroll to see {hiddenLines} more {hiddenLines === 1 ? "line" : "lines"}
+          {t("assistant.moreLines", { count: hiddenLines })}
         </div>
       )}
     </div>
@@ -132,6 +135,7 @@ export function AssistantToolActivity({
   args,
   result,
 }: Readonly<ToolActivityProps>) {
+  const t = useTranslations();
   const [open, setOpen] = useState(false);
 
   const failed = isError === true || status?.type === "incomplete";
@@ -152,7 +156,7 @@ export function AssistantToolActivity({
   if (CONTROL_CENTER_TOOLS[toolName]) subject = null;
   else if (described.subject === undefined) subject = subjectOf(toolName, args);
   else subject = described.subject;
-  const line = [described.label, described.detail, subject && `'${subject}'`]
+  const line = [translateToolLabel(t, described.label), described.detail, subject && `'${subject}'`]
     .filter(Boolean)
     .join(" ");
 
@@ -200,9 +204,9 @@ export function AssistantToolActivity({
 
       {open && (
         <div className="mb-5 ml-6 mt-0.5 overflow-hidden rounded-lg border border-nb-gray-900 bg-nb-gray-940">
-          {request && <ToolPayload title="Request">{request}</ToolPayload>}
+          {request && <ToolPayload title={t("agentNetwork.request")}>{request}</ToolPayload>}
           {request && outcome && <div className="h-px bg-nb-gray-900" />}
-          {outcome && <ToolPayload title="Result">{outcome}</ToolPayload>}
+          {outcome && <ToolPayload title={t("assistant.result")}>{outcome}</ToolPayload>}
         </div>
       )}
     </div>

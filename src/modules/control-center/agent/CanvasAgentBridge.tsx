@@ -4,6 +4,7 @@ import { e2eHooksEnabled } from "@utils/netbird";
 import { Connection, Node, useReactFlow } from "@xyflow/react";
 import { useEffect, useRef, useState } from "react";
 import { useDialog } from "@/contexts/DialogProvider";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { Group } from "@/interfaces/Group";
 import { Network, NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
@@ -128,6 +129,7 @@ export const CanvasAgentBridge = ({
 };
 
 function useBridgeDeps(onConnect: (connection: Connection) => void) {
+  const t = useTranslations();
   const reactFlow = useReactFlow();
   const canvas = useCanvasState();
   const ui = useControlCenterUI();
@@ -165,6 +167,7 @@ function useBridgeDeps(onConnect: (connection: Connection) => void) {
   };
 
   return {
+    t,
     reactFlow,
     canvas,
     ui,
@@ -2228,11 +2231,10 @@ async function leaveDraft(d: BridgeDeps): Promise<AgentStepResult> {
     d.reactFlow.getNodes().some((n) => holdsSessionArtifacts(n.data));
   if (artifacts && d.changes.length === 0) {
     const agreed = await d.confirm({
-      title: "Leave the draft?",
-      description:
-        "This draft generated setup keys for devices that were not installed yet. Leaving deletes those keys and their temporary groups, so an install command you already copied stops working.",
-      confirmText: "Leave draft",
-      cancelText: "Stay",
+      title: d.t("controlCenter.leaveDraftQuestion"),
+      description: d.t("controlCenter.leaveDraftReason"),
+      confirmText: d.t("controlCenter.leaveDraftConfirm"),
+      cancelText: d.t("controlCenter.stay"),
       type: "warning",
     });
     if (!agreed) {

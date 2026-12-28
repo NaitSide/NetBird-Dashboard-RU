@@ -2,6 +2,7 @@ import { Table } from "@tanstack/react-table";
 import * as React from "react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useDashboardLocale, useTranslations } from "@/i18n/LocaleProvider";
 
 type Props<TData> = {
   table: Table<TData> | null;
@@ -18,6 +19,7 @@ export const DataTableHeadingPortal = function <TData>({
   manualPagination,
   hasActiveFilters,
 }: Props<TData>) {
+  const { locale } = useDashboardLocale();
   const hasMounted = useRef(false);
   // One container for the component's lifetime: a new one per render would
   // make React delete and recreate the count text on every table update.
@@ -36,9 +38,11 @@ export const DataTableHeadingPortal = function <TData>({
 
   useLayoutEffect(() => {
     if (!headingTarget || !portalContainer) return;
-    headingTarget.prepend(portalContainer);
+    // Russian headings put the total after the noun to avoid a fixed plural form.
+    if (locale === "ru") headingTarget.append(portalContainer);
+    else headingTarget.prepend(portalContainer);
     return () => portalContainer.remove();
-  }, [headingTarget, portalContainer]);
+  }, [headingTarget, portalContainer, locale]);
 
   if (!headingTarget || !portalContainer) return;
   if (!hasMounted.current) hasMounted.current = true;
@@ -90,13 +94,18 @@ const Heading = ({
   filteredItems,
   totalItems,
 }: HeadingProps) => {
+  const t = useTranslations();
   if (hasAnyFilterActive) {
     return (
       <>
-        <span className={"text-netbird"}>{filteredItems}</span> of {totalItems}{" "}
+        {t.rich("tables.filteredHeading", {
+          shown: filteredItems ?? "",
+          total: totalItems ?? "",
+          filtered: (chunks) => <span className="text-netbird">{chunks}</span>,
+        })}
       </>
     );
   }
 
-  return `${totalItems} `;
+  return t("tables.headingCount", { total: totalItems ?? "" });
 };

@@ -3,32 +3,33 @@ import datadogLogo from "@/assets/integrations/datadog.png";
 import firehoseLogo from "@/assets/integrations/firehose.png";
 import genericHttpLogo from "@/assets/integrations/generic-http.png";
 import s3Logo from "@/assets/integrations/s3.svg";
+import { englishTranslations, type MessageId } from "@/i18n/translate";
 import { EventStream } from "@/interfaces/EventStream";
 
 export const PLATFORMS = {
   generic_http: {
     label: "Generic HTTP",
-    description: "Send events to any HTTPS endpoint",
+    description: "integrations.streamingHttpsHelp",
     logo: genericHttpLogo,
   },
   datadog: {
     label: "Datadog",
-    description: "Send events to Datadog Logs",
+    description: "integrations.streamingDatadogHelp",
     logo: datadogLogo,
   },
   s3: {
     label: "Amazon S3",
-    description: "Archive events to an S3 bucket",
+    description: "integrations.streamingS3Help",
     logo: s3Logo,
   },
   firehose: {
     label: "Amazon Data Firehose",
-    description: "Deliver events to a Firehose stream",
+    description: "integrations.streamingFirehoseHelp",
     logo: firehoseLogo,
   },
 } satisfies Record<
   string,
-  { label: string; description: string; logo: StaticImageData }
+  { label: string; description: MessageId; logo: StaticImageData }
 >;
 
 export type Platform = keyof typeof PLATFORMS;
@@ -85,16 +86,20 @@ export const streamTarget = (
   }
 };
 
-const plural = (n: number) => `${n} ${n === 1 ? "sink" : "sinks"}`;
-
 /** Whether a provider streams, and its status line, from its sinks. */
-export const providerStatus = (streams: Pick<EventStream, "enabled">[]) => {
+export const providerStatus = (
+  streams: Pick<EventStream, "enabled">[],
+  t = englishTranslations,
+) => {
   const active = streams.filter((s) => s.enabled).length;
-  if (!streams.length) return { on: false, text: "Not configured" };
+  if (!streams.length) return { on: false, text: t("integrations.streamingNotConfigured") };
   if (!active)
-    return { on: false, text: `Disabled · ${plural(streams.length)}` };
+    return {
+      on: false,
+      text: t("integrations.streamingOff", { count: streams.length }),
+    };
   return {
     on: true,
-    text: `Enabled · ${active} of ${plural(streams.length)} active`,
+    text: t("integrations.streamingOn", { active, count: streams.length }),
   };
 };

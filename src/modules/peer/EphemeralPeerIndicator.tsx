@@ -1,17 +1,19 @@
 import FullTooltip from "@components/FullTooltip";
-import * as React from "react";
-import { Peer } from "@/interfaces/Peer";
 import {PowerOffIcon} from "lucide-react";
+import * as React from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
+import { Peer } from "@/interfaces/Peer";
 
 type Props = {
     peer: Peer;
 };
 export const EphemeralPeerIndicator = ({ peer }: Props) => {
+    const t = useTranslations();
     if (!peer.ephemeral) {
         return null;
     }
 
-    const tooltipContent = "This peer is an ephemeral peer. If it is disconnected for more than 10 minutes it will be removed.";
+    const tooltipContent = t("peer.ephemeralTooltip");
 
     return (
         <FullTooltip content={<div className={"text-xs max-w-xs"}>{tooltipContent}</div>}>

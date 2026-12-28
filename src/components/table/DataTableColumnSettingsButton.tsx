@@ -4,16 +4,19 @@ import { cn } from "@utils/helpers";
 import { Columns3CogIcon } from "lucide-react";
 import * as React from "react";
 import { forwardRef } from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export const DataTableColumnSettingsButton = forwardRef<
   HTMLButtonElement,
   React.ComponentPropsWithoutRef<"button">
->(({ className, ...props }, ref) => (
+>(function TableSettingsButton({ className, ...props }, ref) {
+  const t = useTranslations();
+  return (
   <button
     ref={ref}
     type={"button"}
-    aria-label={"Table settings"}
-    title={"Columns and rows per page"}
+    aria-label={t("tables.columnSettings")}
+    title={t("tables.columnSettingsTitle")}
     data-testid={"table-settings"}
     className={cn(
       "shrink-0 rounded-md p-2 outline-none transition-colors",
@@ -27,5 +30,6 @@ export const DataTableColumnSettingsButton = forwardRef<
   >
     <Columns3CogIcon size={16} />
   </button>
-));
+);
+});
 DataTableColumnSettingsButton.displayName = "DataTableColumnSettingsButton";

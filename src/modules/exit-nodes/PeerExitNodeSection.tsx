@@ -8,6 +8,7 @@ import { IconDirectionSign } from "@tabler/icons-react";
 import { ExternalLinkIcon } from "lucide-react";
 import * as React from "react";
 import { lazy, Suspense, useMemo } from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { Peer } from "@/interfaces/Peer";
 import {
   EXIT_NODES_DOCS_URL,
@@ -39,6 +40,7 @@ export const PeerExitNodeSection = ({ peer }: Readonly<Props>) => (
 );
 
 const PeerExitNodeSectionContent = ({ peer }: Readonly<Props>) => {
+  const t = useTranslations();
   const { exitNodes, isLoading } = useExitNodes();
   const exitNode = getPeerExitNode(exitNodes, peer.id);
   const rows = useExitNodeRows(
@@ -49,10 +51,9 @@ const PeerExitNodeSectionContent = ({ peer }: Readonly<Props>) => {
     <div className={"pb-10 px-8"}>
       <div className={"flex justify-between items-center mb-5 gap-4"}>
         <Paragraph>
-          Route internet traffic through this peer. Add it to an exit node, then
-          use access control policies to decide who can use it.{" "}
+          {t("exitNodes.peerHelp")}{" "}
           <InlineLink href={EXIT_NODES_DOCS_URL} target={"_blank"}>
-            Learn more
+            {t("common.learnMore")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>
@@ -64,7 +65,7 @@ const PeerExitNodeSectionContent = ({ peer }: Readonly<Props>) => {
         showColumnSettings
         wrapperComponent={Card}
         wrapperProps={{ className: "w-full" }}
-        text={"Exit Node"}
+        text={t("common.exitNode")}
         tableClassName={"mt-0"}
         minimal={true}
         showSearchAndFilters={false}
@@ -79,10 +80,8 @@ const PeerExitNodeSectionContent = ({ peer }: Readonly<Props>) => {
         getStartedCard={
           <NoResults
             className={"py-4"}
-            title={"This peer is not part of an exit node"}
-            description={
-              "Set up an exit node with this peer to route internet traffic through it."
-            }
+            title={t("exitNodes.notAssigned")}
+            description={t("exitNodes.notAssignedHint")}
             icon={
               <IconDirectionSign size={20} className={"text-nb-gray-300"} />
             }
@@ -100,6 +99,7 @@ const PeerExitNodeSectionContent = ({ peer }: Readonly<Props>) => {
  * Listed here rather than under Network Routes until they are converted.
  */
 const LegacyExitNodeRoutes = ({ peer }: Readonly<Props>) => {
+  const t = useTranslations();
   const { peerRoutes, isLoading } = usePeerRoutes({ peer });
   const legacyRoutes = useMemo(
     () => peerRoutes?.filter(isLegacyExitNodeRoute),
@@ -109,10 +109,7 @@ const LegacyExitNodeRoutes = ({ peer }: Readonly<Props>) => {
 
   return (
     <div className={"mt-10"}>
-      <Paragraph className={"mb-5"}>
-        This peer also routes internet traffic through network routes set up
-        before exit nodes had their own page.
-      </Paragraph>
+      <Paragraph className={"mb-5"}>{t("exitNodes.legacy")}</Paragraph>
       <Suspense fallback={null}>
         <PeerRoutesTable
           peer={peer}

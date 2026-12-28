@@ -5,6 +5,10 @@
  * and bridges to the Go WASM VNC proxy.
  */
 
+import { englishTranslations } from "@/i18n/translate";
+
+type VNCTranslator = (...args: Parameters<typeof englishTranslations>) => string;
+
 declare global {
   interface Window {
     handleVNCWebSocket?: (ws: VNCProxyWebSocket, proxyID: string) => void;
@@ -36,7 +40,10 @@ export class VNCProxyWebSocket extends EventTarget {
 
   private proxyID: string;
 
-  constructor(url: string) {
+  constructor(
+    url: string,
+    private readonly t: VNCTranslator = englishTranslations,
+  ) {
     super();
     this.url = url;
     this.readyState = VNCProxyWebSocket.CONNECTING;
@@ -67,7 +74,9 @@ export class VNCProxyWebSocket extends EventTarget {
         // is called.
         const handler = (window as any)[`handleVNCWebSocket_${this.proxyID}`];
         if (!handler) {
-          throw new Error(`VNC WebSocket handler not available for proxy ${this.proxyID}`);
+          throw new Error(
+            this.t("remoteAccess.vncProxyHandlerUnavailable", { id: this.proxyID }),
+          );
         }
         handler(this);
         this.readyState = VNCProxyWebSocket.OPEN;
@@ -79,7 +88,7 @@ export class VNCProxyWebSocket extends EventTarget {
         const errEvent = new Event("error");
         this.onerror?.(errEvent);
         this.dispatchEvent(errEvent);
-        this.emitClose(1006, error instanceof Error ? error.message : "Connection failed");
+        this.emitClose(1006, error instanceof Error ? error.message : this.t("remoteAccess.clientConnectionFailed"));
       }
     }, 0);
   }
@@ -93,7 +102,7 @@ export class VNCProxyWebSocket extends EventTarget {
 
   send(data: ArrayBuffer | Uint8Array | string | Blob | ArrayBufferView): void {
     if (this.readyState !== VNCProxyWebSocket.OPEN) {
-      throw new Error("WebSocket is not open");
+      throw new Error(this.t("remoteAccess.webSocketNotOpen"));
     }
 
     let uint8Data: Uint8Array;
@@ -174,7 +183,9 @@ export function sendRawToVNCProxy(proxyID: string, data: Uint8Array): boolean {
  */
 const vncProxyInstalledMarker = Symbol.for("netbird.vnc.proxyInstalled");
 
-export function installVNCWebSocketProxy(): void {
+export function installVNCWebSocketProxy(
+  t: VNCTranslator = englishTranslations,
+): void {
   const existing = window.WebSocket as typeof WebSocket & {
     [vncProxyInstalledMarker]?: boolean;
   };
@@ -189,7 +200,7 @@ export function installVNCWebSocketProxy(): void {
       const url = raw instanceof URL ? raw.toString() : typeof raw === "string" ? raw : "";
 
       if (url.includes("vnc.proxy.local")) {
-        return new VNCProxyWebSocket(url) as unknown as WebSocket;
+        return new VNCProxyWebSocket(url, t) as unknown as WebSocket;
       }
 
       return new target(...(args as ConstructorParameters<typeof WebSocket>));

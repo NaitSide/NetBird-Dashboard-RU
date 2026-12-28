@@ -3,17 +3,18 @@
 import Paragraph from "@components/Paragraph";
 import SkeletonTable from "@components/skeletons/SkeletonTable";
 import FullScreenLoading from "@components/ui/FullScreenLoading";
+import { RestrictedAccess } from "@components/ui/RestrictedAccess";
 import { usePortalElement } from "@hooks/usePortalElement";
 import useFetchApi from "@utils/api";
 import React, { Suspense } from "react";
 import { CustomersProvider } from "@/cloud/distributor/contexts/CustomersProvider";
-import DistributorCustomersTable from "@/cloud/distributor/table/DistributorCustomersTable";
-import { DistributorDocsLink } from "@/cloud/distributor/DistributorDocsLink";
 import { useDistributor } from "@/cloud/distributor/contexts/DistributorProvider";
+import { DistributorDocsLink } from "@/cloud/distributor/DistributorDocsLink";
 import { DistributorCustomer } from "@/cloud/distributor/interfaces/Distributor";
-import PageContainer from "@/layouts/PageContainer";
-import { RestrictedAccess } from "@components/ui/RestrictedAccess";
+import DistributorCustomersTable from "@/cloud/distributor/table/DistributorCustomersTable";
 import { usePermissions } from "@/contexts/PermissionsProvider";
+import { useTranslations } from "@/i18n/LocaleProvider";
+import PageContainer from "@/layouts/PageContainer";
 
 export default function CustomersPage() {
   const { isDistributorInfoLoading } = useDistributor();
@@ -22,6 +23,7 @@ export default function CustomersPage() {
 }
 
 const CustomersPageContent = () => {
+  const t = useTranslations();
   const { permission } = usePermissions();
   const { data: customers, isLoading } = useFetchApi<DistributorCustomer[]>(
     "/integrations/msp/reseller/msps",
@@ -32,17 +34,17 @@ const CustomersPageContent = () => {
   return (
     <PageContainer>
       <div className={"p-default py-6"}>
-        <h1 ref={headingRef}>Customers</h1>
+        <h1 ref={headingRef}>{t("customers.customers")}</h1>
         <Paragraph>
-          Use this view to manage customer accounts and their plans.
+          {t("customers.useThisViewToManageCustomerAccountsAndTheirPlans")}
         </Paragraph>
         <Paragraph>
           <DistributorDocsLink />
-          in our documentation.
+          {t("customers.inOurDocumentation")}
         </Paragraph>
       </div>
       <RestrictedAccess
-        page={"Customers"}
+        page={t("customers.customers")}
         hasAccess={permission.tenants.create}
       >
         <Suspense fallback={<SkeletonTable />}>

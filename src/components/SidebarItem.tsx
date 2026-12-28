@@ -184,7 +184,7 @@ export default function SidebarItem({
 
               <span
                 className={cn(
-                  "px-3 whitespace-nowrap flex-1 w-full text-left",
+                  "nav-caption px-3 whitespace-nowrap flex-1 w-full text-left",
                   labelClassName,
                   isNavigationCollapsed &&
                     !mobileNavOpen &&

@@ -2,6 +2,7 @@ import ResourceBadge from "@components/ui/ResourceBadge";
 import useFetchApi from "@utils/api";
 import * as React from "react";
 import Skeleton from "react-loading-skeleton";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { ExitNode } from "@/interfaces/ExitNode";
 import { NetworkResource } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
@@ -42,6 +43,7 @@ const AccessControlNetworkResourceCell = ({ resource }: Props) => {
 };
 
 const AccessControlExitNodeCell = ({ resource }: Props) => {
+  const t = useTranslations();
   const canRead = !!useExitNodePermissions()?.read;
   const {
     data: exitNodes,
@@ -55,7 +57,9 @@ const AccessControlExitNodeCell = ({ resource }: Props) => {
   // "Deleted" only when the list loaded and the node isn't in it; a failed
   // or skipped lookup says nothing about whether it still exists.
   const loaded = canRead && !error && exitNodes !== undefined;
-  const fallback = loaded ? "Deleted exit node" : "Exit node";
+  const fallback = loaded
+    ? t("accessControl.deletedExitNode")
+    : t("common.exitNode");
 
   return (
     <div className={"flex"} data-testid={"policy-exit-node-destination"}>

@@ -1,19 +1,20 @@
+import type { MessageId } from "@/i18n/translate";
 import { EventType } from "@/interfaces/EventStream";
 
 export const EVENT_TYPES: {
   value: EventType;
-  label: string;
-  description: string;
+  label: MessageId;
+  description: MessageId;
 }[] = [
   {
     value: "activity",
-    label: "Activity",
-    description: "Audit events, such as peers added or policies changed.",
+    label: "integrations.streamingActivity",
+    description: "integrations.streamingActivityHelp",
   },
   {
     value: "network_traffic",
-    label: "Network traffic",
-    description: "Connection events from peers with traffic logging enabled.",
+    label: "integrations.streamingTraffic",
+    description: "integrations.streamingTrafficHelp",
   },
 ];
 

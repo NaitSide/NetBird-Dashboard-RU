@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { useMemo, useState } from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { OperatingSystem } from "@/interfaces/OperatingSystem";
 import { Peer } from "@/interfaces/Peer";
 import {
@@ -64,6 +65,7 @@ export const VNCConnectModal = ({
   loading,
   onConnect,
 }: Props) => {
+  const t = useTranslations();
   const netbirdAvailable = netbirdSupported && netbirdEnabled;
   const [target, setTarget] = useState<VNCTarget>(
     netbirdAvailable ? initial.target : "external",
@@ -94,13 +96,13 @@ export const VNCConnectModal = ({
     if (!isExternal) return undefined;
     const parsed = Number(port);
     const valid = Number.isInteger(parsed) && parsed > 0 && parsed <= 65535;
-    if (!valid) return "Port must be a number between 1 and 65535";
-  }, [isExternal, port]);
+    if (!valid) return t("remoteAccess.portRangeError");
+  }, [isExternal, port, t]);
 
   const usernameError = useMemo(() => {
     if (effectiveMode !== "session") return undefined;
-    if (!username.trim()) return "Username cannot be empty";
-  }, [effectiveMode, username]);
+    if (!username.trim()) return t("remoteAccess.usernameRequired");
+  }, [effectiveMode, username, t]);
 
   const hasError = portError !== undefined || usernameError !== undefined;
 
@@ -124,7 +126,7 @@ export const VNCConnectModal = ({
         <ModalHeader
           icon={<ScreenShareIcon className={"text-netbird"} size={18} />}
           title={peer.name}
-          description={`Connect to ${peer.ip} via VNC`}
+          description={t("remoteAccess.connectViaVnc", { host: peer.ip })}
           color={"netbird"}
         />
         <Separator />
@@ -143,11 +145,11 @@ export const VNCConnectModal = ({
           )}
 
           <div>
-            <Label>Server</Label>
+            <Label>{t("components.server")}</Label>
             <HelpText>
               {isExternal
-                ? "Requires a VNC server already running on the peer. Not authenticated by NetBird, and its user is not asked to approve."
-                : "Built into the client. Authenticated, and the peer's user is asked to approve."}
+                ? t("remoteAccess.vncExternalHelp")
+                : t("remoteAccess.vncBuiltInHelp")}
             </HelpText>
             <SegmentedTabs
               value={target}
@@ -163,23 +165,23 @@ export const VNCConnectModal = ({
                 </SegmentedTabs.Trigger>
                 <SegmentedTabs.Trigger value="external">
                   <ServerIcon size={16} />
-                  External
+                  {t("remoteAccess.vncExternal")}
                 </SegmentedTabs.Trigger>
               </SegmentedTabs.List>
             </SegmentedTabs>
             {!netbirdAvailable && (
               <HelpText className={"mt-3"}>
                 {netbirdSupported
-                  ? "Not enabled on this peer. Turn it on with netbird up --allow-server-vnc."
-                  : "Not available on this peer's operating system."}
+                  ? t("remoteAccess.vncNotEnabled")
+                  : t("remoteAccess.vncNotSupported")}
               </HelpText>
             )}
           </div>
 
           {isExternal && (
             <div>
-              <Label>Port</Label>
-              <HelpText>The port the VNC server listens on.</HelpText>
+              <Label>{t("common.port")}</Label>
+              <HelpText>{t("remoteAccess.vncPortHelp")}</HelpText>
               <Input
                 maxWidthClass={""}
                 placeholder={String(DEFAULT_EXTERNAL_VNC_PORT)}
@@ -203,9 +205,9 @@ export const VNCConnectModal = ({
 
           {supportsSessionMode && (
             <div>
-              <Label>Session</Label>
+              <Label>{t("remoteAccess.vncSession")}</Label>
               <HelpText>
-                Attach to the screen in use, or start a new desktop.
+                {t("remoteAccess.vncSessionHelp")}
               </HelpText>
               <SegmentedTabs
                 value={mode}
@@ -214,11 +216,11 @@ export const VNCConnectModal = ({
                 <SegmentedTabs.List className="rounded-lg border">
                   <SegmentedTabs.Trigger value="attach">
                     <MonitorIcon size={16} />
-                    Current screen
+                    {t("remoteAccess.vncAttach")}
                   </SegmentedTabs.Trigger>
                   <SegmentedTabs.Trigger value="session">
                     <UserIcon size={16} />
-                    New desktop
+                    {t("remoteAccess.vncDesktop")}
                   </SegmentedTabs.Trigger>
                 </SegmentedTabs.List>
               </SegmentedTabs>
@@ -229,7 +231,7 @@ export const VNCConnectModal = ({
                   icon={<TriangleAlertIcon size={14} className={"shrink-0 relative top-[3px]"} />}
                   data-testid={"vnc-wayland-notice"}
                 >
-                  Wayland is not yet supported.
+                  {t("remoteAccess.vncWayland")}
                 </Callout>
               )}
             </div>
@@ -237,8 +239,8 @@ export const VNCConnectModal = ({
 
           {effectiveMode === "session" && (
             <div>
-              <Label>User</Label>
-              <HelpText>The account to start the desktop as.</HelpText>
+              <Label>{t("common.user")}</Label>
+              <HelpText>{t("remoteAccess.vncUserHelp")}</HelpText>
               <Input
                 placeholder={"root"}
                 value={username}
@@ -256,13 +258,13 @@ export const VNCConnectModal = ({
           )}
 
           <div>
-            <Label>IP Version</Label>
-            <HelpText>The IP version used to reach the peer.</HelpText>
+            <Label>{t("remoteAccess.ipVersion")}</Label>
+            <HelpText>{t("remoteAccess.vncIpVersionHelp")}</HelpText>
             <SelectDropdown
               value={ipVersion}
               onChange={setIpVersion}
               options={[
-                { value: "", label: "Automatic" },
+                { value: "", label: t("remoteAccess.ipVersionAuto") },
                 { value: "4", label: "IPv4" },
                 { value: "6", label: "IPv6", disabled: !peer.ipv6 },
               ]}
@@ -279,7 +281,7 @@ export const VNCConnectModal = ({
               onClick={handleConnect}
             >
               {loading && <IconLoader2 size={16} className={"animate-spin"} />}
-              Connect
+              {t("remoteAccess.connect")}
             </Button>
           </div>
         </ModalFooter>

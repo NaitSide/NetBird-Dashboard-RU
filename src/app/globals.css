@@ -567,6 +567,31 @@
     width: 100%;
 }
 
+/* Let Russian captions use the space next to the chevron while keeping
+   the same sidebar width, font and icon alignment. */
+.nav-caption:lang(ru) {
+    padding-right: 0;
+    letter-spacing: -0.015em;
+}
+
+.nav-caption:lang(ru) > .flex {
+    gap: 0.25rem;
+}
+
+/* Tables keep their native horizontal scroll. Controls should still fit
+   the visible part of the page when labels are longer than in English. */
+.dashboard-page:lang(ru) {
+    container-type: inline-size;
+}
+
+.dashboard-page:lang(ru) .table-toolbar {
+    position: sticky;
+    left: 0;
+    width: min(100%, 100cqw);
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+}
+
 .stepper-bg-variant .step-circle {
     @apply !border-nb-gray-940;
 }

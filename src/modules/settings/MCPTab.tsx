@@ -9,6 +9,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import useSWR from "swr";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import {
   fetchMcpStatus,
   getMcpClients,
@@ -27,6 +28,7 @@ const config = loadConfig();
 const TILE_HEIGHT = 91.5;
 
 export default function MCPTab() {
+  const t = useTranslations();
   const url = getMcpServerUrl(config.apiOrigin);
   const cloud = isNetBirdCloud();
   const { data: probed, error } = useSWR(
@@ -37,7 +39,7 @@ export default function MCPTab() {
         new URL(url, location.href).origin !== location.origin,
       ),
   );
-  const clients = useMemo(() => getMcpClients(url), [url]);
+  const clients = useMemo(() => getMcpClients(url, t), [url, t]);
   const [client, setClient] = useState<McpClient>();
   // A check that could not reach the server leaves the clients usable.
   const loading = !cloud && probed === undefined && !error;
@@ -49,9 +51,9 @@ export default function MCPTab() {
       <div className={"p-default py-6 max-w-2xl"}>
         <h1 className={"mt-0"}>MCP</h1>
         <Paragraph className={"block"}>
-          Connect an AI assistant to manage your NetBird account.{" "}
+          {t("settings.mcpDescription")}{" "}
           <InlineLink href={MCP_DOCS_URL} target={"_blank"}>
-            Learn more
+            {t("common.learnMore")}
             <ExternalLinkIcon size={12} />
           </InlineLink>
         </Paragraph>
@@ -62,9 +64,9 @@ export default function MCPTab() {
             className={"mt-6"}
             data-testid={"mcp-disabled"}
           >
-            MCP is disabled. Enable it on the container that runs management.{" "}
+            {t("settings.mcpDisabled")}{" "}
             <InlineLink href={MCP_SELF_HOSTED_DOCS_URL} target={"_blank"}>
-              Learn more
+              {t("common.learnMore")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Callout>
@@ -75,9 +77,9 @@ export default function MCPTab() {
             className={"mt-6"}
             data-testid={"mcp-token-only"}
           >
-            MCP sign-in is unavailable. Clients need a personal access token.{" "}
+            {t("settings.mcpTokenOnly")}{" "}
             <InlineLink href={MCP_SIGN_IN_DOCS_URL} target={"_blank"}>
-              Learn more
+              {t("common.learnMore")}
               <ExternalLinkIcon size={12} />
             </InlineLink>
           </Callout>

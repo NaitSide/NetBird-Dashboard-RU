@@ -1,5 +1,6 @@
 import { Node } from "@xyflow/react";
 import { useCallback } from "react";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { Policy } from "@/interfaces/Policy";
 import { useDraftChangeset } from "@/modules/control-center/draft/DraftChangesetContext";
 import { useDraftGroupActions } from "@/modules/control-center/hooks/useDraftGroupActions";
@@ -14,6 +15,7 @@ const GROUP_NODE_TYPES = new Set<string>([
 // Remove never confirms, but it still keeps the changeset honest — React Flow's
 // raw node deletion would skip the policy strips.
 export function useNodeRemoval() {
+  const t = useTranslations();
   const { removeGroups, removeNodeWithEdges } = useDraftGroupActions();
   const {
     trackDeletePolicy,
@@ -30,18 +32,18 @@ export function useNodeRemoval() {
         if (node.type === NodeType.ProviderNode) {
           trackDeleteProvider({
             providerId: recordId,
-            name: data?.name ?? "Provider",
+            name: data?.name ?? t("common.provider"),
           });
         } else {
           trackDeleteAgentPolicy({
             agentPolicyId: recordId,
-            name: data?.name ?? "Agent policy",
+            name: data?.name ?? t("controlCenter.agentPolicy"),
           });
         }
       }
       removeNodeWithEdges(node.id);
     },
-    [trackDeleteProvider, trackDeleteAgentPolicy, removeNodeWithEdges],
+    [trackDeleteProvider, trackDeleteAgentPolicy, removeNodeWithEdges, t],
   );
 
   // A draft exit node leaves the draft with its card; an existing one only
@@ -53,12 +55,12 @@ export function useNodeRemoval() {
       if (data?.id?.startsWith("new-")) {
         trackDeleteExitNode({
           exitNodeId: data.id,
-          name: data.name ?? "Exit node",
+          name: data.name ?? t("common.exitNode"),
         });
       }
       removeNodeWithEdges(node.id);
     },
-    [trackDeleteExitNode, removeNodeWithEdges],
+    [trackDeleteExitNode, removeNodeWithEdges, t],
   );
 
   // Off the canvas a policy authorizes nothing, so it deploys as a deletion.
@@ -69,11 +71,11 @@ export function useNodeRemoval() {
 
       trackDeletePolicy({
         policyId: node.id.replace("policy-", ""),
-        name: nodePolicy.name ?? "Policy",
+        name: nodePolicy.name ?? t("common.policy"),
       });
       removeNodeWithEdges(node.id);
     },
-    [trackDeletePolicy, removeNodeWithEdges],
+    [trackDeletePolicy, removeNodeWithEdges, t],
   );
 
   // Remove is withheld where taking the node off the canvas amounts to deleting

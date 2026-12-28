@@ -3,9 +3,11 @@
 import Button from "@components/Button";
 import { cn } from "@utils/helpers";
 import { AssistantIcon } from "@/assets/icons/AssistantIcon";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { useAssistantSidebar } from "@/modules/assistant/AssistantSidebarProvider";
 
 export function AssistantButton() {
+  const t = useTranslations();
   const { available, open, toggle } = useAssistantSidebar();
 
   if (!available) return null;
@@ -16,7 +18,7 @@ export function AssistantButton() {
       variant={"default"}
       onClick={toggle}
       aria-expanded={open}
-      aria-label={open ? "Close the assistant" : "Open the NetBird assistant"}
+      aria-label={open ? t("assistant.close") : t("assistant.open")}
       className={cn(
         "h-[38px] px-3 text-[0.95rem]",
         open &&
@@ -24,7 +26,7 @@ export function AssistantButton() {
       )}
     >
       <AssistantIcon size={16} />
-      <span className="hidden sm:inline">Assistant</span>
+      <span className="hidden sm:inline">{t("assistant.title")}</span>
     </Button>
   );
 }

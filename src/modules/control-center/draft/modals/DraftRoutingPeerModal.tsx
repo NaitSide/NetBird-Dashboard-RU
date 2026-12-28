@@ -3,6 +3,7 @@ import { notify } from "@components/Notification";
 import { useReactFlow } from "@xyflow/react";
 import * as React from "react";
 import { useSWRConfig } from "swr";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import { Network, NetworkRouter } from "@/interfaces/Network";
 import { Peer } from "@/interfaces/Peer";
 import {
@@ -28,6 +29,7 @@ type PendingRouter = Extract<
 // The networks page's routing-peer modal, run in pure-data mode for draft
 // targets: the result lands in the changeset instead of a live PUT.
 export const DraftRoutingPeerModal = () => {
+  const t = useTranslations();
   const { isDraft, routingPeerModal, setRoutingPeerModal } = useDraftMode();
   const { addRouterFromSelection, updateRouterFromSelection } =
     useDraftNetworkActions();
@@ -130,10 +132,10 @@ export const DraftRoutingPeerModal = () => {
   const refuseTaken = (result: RoutingPeerModalResult) => {
     if (!isTaken(result)) return false;
     notify({
-      title: "Routing Peer",
+      title: t("controlCenter.routingPeer"),
       description: result.peer
-        ? `${result.peer.name} is already a routing peer of this network in the draft.`
-        : "This group already routes for this network in the draft.",
+        ? t("controlCenter.peerAlreadyRouting", { name: result.peer.name })
+        : t("controlCenter.groupAlreadyRouting"),
       backgroundColor: "bg-red-500",
     });
     return true;

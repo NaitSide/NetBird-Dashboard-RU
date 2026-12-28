@@ -2,6 +2,7 @@
 
 import type { ToolCallMessagePartProps } from "@assistant-ui/react";
 import { cn } from "@utils/helpers";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 interface CanvasPreview {
   component: "canvas_preview";
@@ -24,12 +25,12 @@ const NOWRAP_UP_TO = 28;
 const prettyKey = (key: string) =>
   key.replaceAll("_", " ").replace(/^\w/, (c) => c.toUpperCase());
 
-function renderValue(value: unknown): string {
+function renderValue(value: unknown, t: ReturnType<typeof useTranslations>): string {
   if (value === null || value === undefined) return "—";
   if (typeof value === "string") return value;
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "boolean") return value ? t("common.yes") : t("common.no");
   if (Array.isArray(value)) {
-    return value.length ? value.map((v) => renderValue(v)).join(", ") : "—";
+    return value.length ? value.map((v) => renderValue(v, t)).join(", ") : "—";
   }
   if (typeof value === "number") return value.toString();
   return JSON.stringify(value) ?? "—";
@@ -38,6 +39,7 @@ function renderValue(value: unknown): string {
 function CanvasPreviewCard({
   component,
 }: Readonly<{ component: CanvasPreview }>) {
+  const t = useTranslations();
   // Streaming args arrive as partial JSON, so any field may still be missing.
   const entries = Object.entries(component.data ?? {});
   if (!component.title) return null;
@@ -58,7 +60,7 @@ function CanvasPreviewCard({
               {prettyKey(key)}
             </dt>
             <dd className="min-w-0 break-words text-nb-gray-200">
-              {renderValue(value)}
+              {renderValue(value, t)}
             </dd>
           </div>
         ))}
