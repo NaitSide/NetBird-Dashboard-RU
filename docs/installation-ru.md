@@ -2,6 +2,12 @@
 
 [Две основные команды установки](../README.md#установка)
 
+## Перед установкой с нуля
+
+Направьте домен на публичный IP сервера. Подготовьте Linux с Docker, Docker Compose v2 или новее, `curl`, `jq` и `openssl`. Проверьте доступ к Docker командой `docker ps`. Для NetBird нужны TCP 443 и UDP 3478. [Требования NetBird](https://docs.netbird.io/selfhosted/selfhosted-quickstart).
+
+Запустите первую команду из README в отдельной пустой папке. Введите домен без `https://`. Если порты 80 и 443 свободны, нажмите Enter для встроенного Traefik. Для уже работающего Caddy выберите 4 и добавьте предложенный фрагмент в Caddyfile.
+
 <a id="manual"></a>
 ## Ручная замена панели
 
@@ -19,7 +25,7 @@
 2. На хосте Docker подготовьте только образ панели. Команда не перезапускает контейнеры.
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/NaitSide/netbird-dashboard-ru/refs/heads/i18n/ru/getting-started.sh | bash -s -- --image-only
+   curl -fsSL https://raw.githubusercontent.com/NaitSide/NetBird-Dashboard-RU/main/getting-started.sh | bash -s -- --image-only
    ```
 
 3. Укажите в настройках сервиса панели локальный образ. Оставьте существующие переменные окружения, порты, сети, тома и настройки прокси.

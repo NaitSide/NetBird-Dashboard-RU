@@ -4,6 +4,11 @@
 
 При первом открытии панель работает на русском. Чтобы переключиться на English, нажмите на глобус в верхней панели. Браузер запомнит выбор.
 
+[![Устройства в русской версии NetBird Dashboard](docs/demo/peers-ru-1680.png)](https://naitside.github.io/NetBird-Dashboard-RU/)
+
+**[Посмотреть демонстрацию панели →](https://naitside.github.io/NetBird-Dashboard-RU/)**
+
+<a id="install"></a>
 ## Установка
 
 - [Устанавливаю NetBird впервые](#first-install)
@@ -12,35 +17,26 @@
 <a id="first-install"></a>
 ### 1. Установить NetBird с нуля
 
-На VPS установится официальный NetBird с русской веб-панелью. Мы перевели [пошаговый установщик NetBird v0.86.1](https://github.com/netbirdio/netbird/releases/download/v0.86.1/getting-started.sh) и сохранили порядок вопросов, варианты ответов и настройки по умолчанию.
-
-**Перед запуском** направьте домен или поддомен на IP вашего VPS. Нужен Linux с Docker, Docker Compose v2 или новее, `curl`, `jq` и `openssl`. Проверьте, что `docker ps` работает без ошибок, а порты TCP 443 и UDP 3478 доступны извне. [Все требования NetBird](https://docs.netbird.io/selfhosted/selfhosted-quickstart).
-
-Подключитесь к VPS по SSH и выполните в отдельной пустой папке
+Русская версия официального установщика NetBird.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/NaitSide/netbird-dashboard-ru/refs/heads/i18n/ru/getting-started.sh | bash
+curl -fsSL https://raw.githubusercontent.com/NaitSide/NetBird-Dashboard-RU/main/getting-started.sh | bash
 ```
-
-1. Введите свой домен без `https://`, например `netbird.my-domain.com`.
-2. Если порты 80 и 443 свободны, нажмите **Enter**. Встроенный Traefik настроит HTTPS. Если сайты уже обслуживает Caddy, выберите **4** и добавьте предложенный фрагмент в Caddyfile.
-3. Следуйте подсказкам в терминале. В вопросах `[y/N]` нажмите **Enter** для ответа «нет» или введите латинскую `y` для ответа «да».
-4. Откройте адрес из терминала и создайте первую учётную запись администратора. Русская панель уже подключена.
 
 <a id="dashboard-only"></a>
 ### 2. Добавить русский язык в работающий NetBird
 
-Этот вариант заменит панель на русскую версию на базе Dashboard **v2.104.0**. Проверьте совместимость со своей версией NetBird. При перезапуске применятся и ваши изменения в настройках панели, если вы вносили их после запуска.
+Установщик заменит только веб-панель. Сервер NetBird продолжит работать. Пользователи, устройства, сети и правила доступа сохранятся.
 
-Для стандартной установки через Docker Compose с сервисом `dashboard` выполните команду **в папке с действующим Compose-файлом**.
+Выполните команду **в папке с действующим Compose-файлом**.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/NaitSide/netbird-dashboard-ru/refs/heads/i18n/ru/getting-started.sh | bash -s -- --dashboard-only
+curl -fsSL https://raw.githubusercontent.com/NaitSide/NetBird-Dashboard-RU/main/getting-started.sh | bash -s -- --dashboard-only
 ```
 
-Установщик создаст `compose.override.yaml` и перезапустит только веб-панель. На время перезапуска она будет недоступна. Основной Compose-файл, сервер NetBird и его база останутся без изменений. Откройте панель по привычному адресу.
+Панель ненадолго станет недоступна. Установщик укажет новый образ в отдельном файле `compose.override.yaml`. Исходный Compose-файл останется без изменений.
 
-Если у вас уже есть файл переопределений, нестандартное имя сервиса или несколько Compose-файлов, воспользуйтесь [ручной заменой панели](docs/installation-ru.md#manual).
+Если у вас нестандартная установка или уже есть файл переопределений, воспользуйтесь [ручной заменой панели](docs/installation-ru.md#manual).
 
 <details>
 <summary>Как вернуть прежнюю панель</summary>
