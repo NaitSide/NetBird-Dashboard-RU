@@ -9,13 +9,8 @@
 **[Посмотреть демонстрацию панели →](https://naitside.github.io/NetBird-Dashboard-RU/)**
 
 <a id="install"></a>
-## Установка
-
-- [Устанавливаю NetBird впервые](#first-install)
-- [NetBird уже работает, хочу русскую панель](#dashboard-only)
-
 <a id="first-install"></a>
-### 1. Установить NetBird с нуля
+## 1. Установка NetBird с нуля
 
 Русская версия официального установщика NetBird.
 
@@ -23,8 +18,10 @@
 curl -fsSL https://raw.githubusercontent.com/NaitSide/NetBird-Dashboard-RU/main/getting-started.sh | bash
 ```
 
+<br>
+
 <a id="dashboard-only"></a>
-### 2. Добавить русский язык в работающий NetBird
+## 2. Добавить русский язык в работающий NetBird
 
 Установщик заменит только веб-панель. Сервер NetBird продолжит работать. Пользователи, устройства, сети и правила доступа сохранятся.
 
