@@ -31,7 +31,7 @@
 3. Укажите в настройках сервиса панели локальный образ. Оставьте существующие переменные окружения, порты, сети, тома и настройки прокси.
 
    ```yaml
-   image: naitside/netbird-dashboard-ru:v2.104.0-ru.1
+   image: naitside/netbird-dashboard-ru:v2.104.0-ru.2
    pull_policy: never
    ```
 
@@ -67,7 +67,7 @@ NETBIRD_RU_ARCHIVE=/path/to/dashboard-ru.tar.gz bash /path/to/getting-started.sh
 
 ```bash
 npm ci
-NEXT_PUBLIC_DASHBOARD_VERSION=v2.104.0-ru.1 npm run build
+NEXT_PUBLIC_DASHBOARD_VERSION=v2.104.0-ru.2 npm run build
 python3 scripts/pack-dashboard.py
 ```
 

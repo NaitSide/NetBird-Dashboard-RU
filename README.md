@@ -49,7 +49,7 @@ mv compose.override.yaml "compose.override.yaml.ru-disabled.$(date +%s)" &&
 
 ## О проекте
 
-В основе панели — [NetBird Dashboard v2.104.0](https://github.com/netbirdio/dashboard/releases/tag/v2.104.0). Установщик проверяет контрольную сумму перевода и собирает образ `naitside/netbird-dashboard-ru:v2.104.0-ru.1` на вашем сервере. Node.js для установки не нужен.
+В основе панели — [NetBird Dashboard v2.104.0](https://github.com/netbirdio/dashboard/releases/tag/v2.104.0). Установщик проверяет контрольную сумму перевода и собирает образ `naitside/netbird-dashboard-ru:v2.104.0-ru.2` на вашем сервере. Node.js для установки не нужен.
 
 [Исходный код установщика](getting-started.sh) · [Сборка и проверка](docs/installation-ru.md) · [Русский словарь](src/i18n/messages/ru.json)
 

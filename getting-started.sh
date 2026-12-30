@@ -2020,8 +2020,8 @@ print_post_setup_instructions() {
 }
 
 # Localized dashboard. Keep custom DASHBOARD_IMAGE overrides working as upstream does.
-readonly RU_IMAGE=naitside/netbird-dashboard-ru:v2.104.0-ru.1
-readonly RU_SHA256=4f83b9ca6117baf77e28cd03f43da2346eeea1a2c6111e8df4fdd2cb69273c81
+readonly RU_IMAGE=naitside/netbird-dashboard-ru:v2.104.0-ru.2
+readonly RU_SHA256=cfe58542a569af8fdac842dcb56bf2db2ff213c2b95de4916d9d98032b409dec
 readonly RU_URL=https://raw.githubusercontent.com/NaitSide/NetBird-Dashboard-RU/main/installer/dashboard-ru.tar.gz
 
 ru_prepare_image() (

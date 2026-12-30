@@ -2,12 +2,16 @@ import dayjs from "dayjs";
 import { Calendar } from "lucide-react";
 import { useDashboardLocale } from "@/i18n/LocaleProvider";
 import { defaultLocale } from "@/i18n/locales";
+import EmptyRow from "./EmptyRow";
 
 type Props = {
-  date: Date;
+  date: Date | string;
 };
 export default function ExpirationDateRow({ date }: Props) {
   const { locale } = useDashboardLocale();
+  const expires = dayjs(date);
+  if (!date || !expires.isValid()) return <EmptyRow className="px-3" />;
+
   return (
     <div
       className={
@@ -16,12 +20,12 @@ export default function ExpirationDateRow({ date }: Props) {
     >
       <Calendar size={14} />
       {locale === defaultLocale
-        ? dayjs(date).format("D MMM YYYY")
+        ? expires.format("D MMM YYYY")
         : new Intl.DateTimeFormat(locale, {
             day: "numeric",
             month: "short",
             year: "numeric",
-          }).format(date)}
+          }).format(expires.toDate())}
     </div>
   );
 }
